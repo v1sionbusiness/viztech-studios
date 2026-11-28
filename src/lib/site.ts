@@ -1,8 +1,10 @@
 export const NAV_LINKS = [
   { label: "Services", href: "#services" },
   { label: "Work", href: "#work" },
+  { label: "Pricing", href: "#pricing" },
   { label: "Process", href: "#process" },
   { label: "Studio", href: "#studio" },
+  { label: "FAQ", href: "#faq" },
 ] as const;
 
 export type Project = {
@@ -27,13 +29,17 @@ export const PROJECTS: Project[] = [
       "A personal finance tracker that ships as a signed Android APK, an installable iPhone PWA and a web app. Jungle-green glassmorphism, 22 bank and e-wallet tiles, on-device receipt OCR, a privacy shield and a PIN lock — all data stays on the device.",
     stack: ["Expo SDK 58", "React Native", "TypeScript", "ML Kit OCR", "AsyncStorage"],
     facts: [
-      "v4.4.0 shipped as a signed APK release",
+      "v4.5.0 shipped as a signed APK release",
       "48 dependency-free test assertions",
       "Zero-cost distribution: GitHub Releases + Pages",
     ],
     links: [
+      {
+        label: "Get the APK — v4.5.0",
+        href: "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v4.5.0",
+        external: true,
+      },
       { label: "GitHub repo", href: "https://github.com/ViztechStudios/aiserie-tracks", external: true },
-      { label: "Live PWA", href: "https://viztechstudios.github.io/aiserie-tracks/", external: true },
     ],
     accent: "mint",
   },
@@ -51,8 +57,8 @@ export const PROJECTS: Project[] = [
       "Scroll reveals and a responsive glass layout",
     ],
     links: [
+      { label: "Live site", href: "https://v1sionbusiness.github.io/aiserie-tracks-site/", external: true },
       { label: "GitHub repo", href: "https://github.com/v1sionbusiness/aiserie-tracks-site", external: true },
-      { label: "Live site", href: "https://aiserie-tracks-site.onrender.com/", external: true },
     ],
     accent: "slate",
   },
@@ -71,6 +77,81 @@ export const PROJECTS: Project[] = [
     ],
     links: [{ label: "Live store", href: "https://indulgeplayasclub.onrender.com/", external: true }],
     accent: "mono",
+  },
+];
+
+export const PACKAGES = [
+  {
+    id: "sites",
+    name: "Landing & Business Sites",
+    price: "from ₱15,000",
+    turnaround: "1–2 weeks",
+    blurb: "For brands that need to look sharp, load fast and be found on Google.",
+    includes: [
+      "Single-page or multi-page marketing site",
+      "Mobile-first responsive design",
+      "Contact section wired to your inbox",
+      "Deployed to your own domain with SSL",
+      "SEO basics, analytics and a custom 404",
+    ],
+    featured: false,
+  },
+  {
+    id: "apps-web",
+    name: "Storefronts & Web Apps",
+    price: "from ₱40,000",
+    turnaround: "3–6 weeks",
+    blurb: "For selling online or running real business workflows, not just showing them.",
+    includes: [
+      "Products, cart and checkout flows",
+      "Payments — QR flows like IPC Pay or gateways",
+      "Accounts, memberships and an admin panel",
+      "Shipping rules and order management",
+      "Handover training so you can run it yourself",
+    ],
+    featured: true,
+  },
+  {
+    id: "apk",
+    name: "Android App (MVP)",
+    price: "from ₱80,000",
+    turnaround: "6–10 weeks",
+    blurb: "A signed APK in your users' hands — not a mockup in a folder.",
+    includes: [
+      "Discovery, design and a clickable prototype",
+      "Expo / React Native app with offline-first data",
+      "Signed APK releases and an update pipeline",
+      "PWA build so iPhone users can install too",
+      "30 days of post-launch fixes included",
+    ],
+    featured: false,
+  },
+];
+
+export const FAQS = [
+  {
+    q: "Who owns the code and designs?",
+    a: "You do. On final payment the repository, design files and build pipelines are transferred to your own GitHub account. No lock-in, no license fees, no hostage repos.",
+  },
+  {
+    q: "How do payments work?",
+    a: "50% to reserve a build slot, 50% on delivery. Longer projects are split into milestones, so you only ever pay for work that has already shipped and been demoed to you.",
+  },
+  {
+    q: "What will hosting cost me every month?",
+    a: "Usually nothing. We build on free infrastructure by default — GitHub Pages for sites, on-device storage for apps — the same setup running Aiserie Tracks and this site at ₱0/month. Paid extras (your domain, premium payment gateways) are billed directly to you at cost.",
+  },
+  {
+    q: "Do you maintain things after launch?",
+    a: "Every project includes 30 days of free fixes after delivery. After that you choose: a small monthly retainer for updates and monitoring, or per-request work — we stay reachable either way.",
+  },
+  {
+    q: "Can you finish or fix an existing project?",
+    a: "Yes. We can take over an existing repository, rescue a half-built app, complete a design system, or implement directly from your designer's Figma file. We start with a short audit so you know exactly what you're inheriting.",
+  },
+  {
+    q: "How fast do you reply, and how do we start?",
+    a: "Same day, usually within a few hours. Email us with what you want to build, who it's for and your timeline — you get back a scope, a timeline and a fixed price, not a sales pitch.",
   },
 ];
 

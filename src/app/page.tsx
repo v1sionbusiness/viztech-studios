@@ -1,7 +1,9 @@
 import { Contact } from "@/components/site/contact";
+import { Faq } from "@/components/site/faq";
 import { Footer } from "@/components/site/footer";
 import { Hero } from "@/components/site/hero";
 import { Navbar } from "@/components/site/navbar";
+import { Pricing } from "@/components/site/pricing";
 import { Process } from "@/components/site/process";
 import { Services } from "@/components/site/services";
 import { Studio } from "@/components/site/studio";
@@ -54,7 +56,9 @@ export default function Home() {
         <Services />
         <Work />
         <Process />
+        <Pricing />
         <Studio />
+        <Faq />
         <Contact />
       </main>
       <Footer />
