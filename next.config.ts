@@ -1,8 +1,13 @@
 import type { NextConfig } from "next";
 
+// BUILD_TARGET=static produces a static export for GitHub Pages;
+// otherwise the build targets Cloudflare Workers (standalone output).
+const isStaticExport = process.env.BUILD_TARGET === "static";
+
 const nextConfig: NextConfig = {
-  // Required by @opennextjs/cloudflare when building with --skipNextBuild
-  output: "standalone",
+  // "standalone" is required by @opennextjs/cloudflare
+  output: isStaticExport ? "export" : "standalone",
+  images: { unoptimized: isStaticExport },
   typescript: {
     ignoreBuildErrors: true,
   },
