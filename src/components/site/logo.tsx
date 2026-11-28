@@ -1,4 +1,5 @@
-import Link from "next/link";
+"use client";
+
 import { cn } from "@/lib/utils";
 
 export function LogoMark({ className }: { className?: string }) {
@@ -29,9 +30,16 @@ export function LogoMark({ className }: { className?: string }) {
 }
 
 export function Logo({ className }: { className?: string }) {
+  // Scrolls to the top without appending "#top" to the URL.
+  const scrollToTop = (event: React.MouseEvent) => {
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
-    <Link
+    <a
       href="#top"
+      onClick={scrollToTop}
       className={cn("group inline-flex items-center gap-2.5", className)}
       aria-label="Viztech Studios home"
     >
@@ -44,6 +52,6 @@ export function Logo({ className }: { className?: string }) {
           apps · web · ui
         </span>
       </span>
-    </Link>
+    </a>
   );
 }

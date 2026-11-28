@@ -142,7 +142,7 @@ export const PROCESS = [
 export const STUDIO = {
   name: "Viztech Studios",
   github: "https://github.com/ViztechStudios",
-  email: "almer.bartolome1234@gmail.com",
+  email: "ancel@viztechstudios.online",
   headline: "Small studio. Full stack. Shipped.",
   stats: [
     { value: "3", label: "core disciplines — APK, web, UI" },
