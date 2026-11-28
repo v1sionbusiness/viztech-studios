@@ -14,6 +14,13 @@
   "observability": {
     "enabled": true
   },
+  // Custom domains — the zone "viztechstudios.online" must exist in the
+  // Cloudflare account that deploys this Worker. Wrangler attaches these
+  // automatically on deploy.
+  "routes": [
+    { "pattern": "viztechstudios.online", "custom_domain": true },
+    { "pattern": "www.viztechstudios.online", "custom_domain": true }
+  ],
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",

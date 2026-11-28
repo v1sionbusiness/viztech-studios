@@ -22,6 +22,8 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://viztechstudios.online"),
+  alternates: { canonical: "/" },
   title: "Viztech Studios — Apps, websites & interfaces",
   description:
     "Viztech Studios is an independent studio building signed Android APKs, fast websites and interface systems. Makers of Aiserie Tracks and the Indulge Playas Club storefront.",
@@ -42,6 +44,7 @@ export const metadata: Metadata = {
       "Signed Android APKs, fast websites and interface systems from a small senior team.",
     siteName: "Viztech Studios",
     type: "website",
+    url: "https://viztechstudios.online",
   },
   twitter: {
     card: "summary_large_image",
