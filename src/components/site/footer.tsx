@@ -15,13 +15,13 @@ export function Footer() {
               by one small team.
             </p>
             <div className="mt-5 flex flex-col gap-2 text-sm">
-              <a
-                href={`mailto:${STUDIO.email}`}
+              <Link
+                href="#contact"
                 className="inline-flex items-center gap-2 font-medium text-mint hover:underline"
               >
-                {STUDIO.email}
+                Start a project
                 <span aria-hidden="true">↗</span>
-              </a>
+              </Link>
               <a
                 href={STUDIO.github}
                 target="_blank"

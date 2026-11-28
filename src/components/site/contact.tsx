@@ -23,13 +23,16 @@ const BRIEF_ITEMS = [
   "Rough budget range, so we scope to it",
 ] as const;
 
+// Built at click time so the address never appears in the rendered page.
+function buildMailto() {
+  return `mailto:${STUDIO.email}?subject=${encodeURIComponent(
+    MAIL_SUBJECT
+  )}&body=${encodeURIComponent(MAIL_BODY)}`;
+}
+
 export function Contact() {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
-
-  const mailto = `mailto:${STUDIO.email}?subject=${encodeURIComponent(
-    MAIL_SUBJECT
-  )}&body=${encodeURIComponent(MAIL_BODY)}`;
 
   useEffect(() => {
     return () => {
@@ -37,7 +40,11 @@ export function Contact() {
     };
   }, []);
 
-  async function copyEmail() {
+  function openMailApp() {
+    window.location.href = buildMailto();
+  }
+
+  async function copyAddress() {
     try {
       await navigator.clipboard.writeText(STUDIO.email);
     } catch {
@@ -82,10 +89,10 @@ export function Contact() {
                 </span>
               </h2>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
-                No forms, no ticket queues. Your message lands straight in the
-                studio inbox, and the person who reads it is the person who will
-                build it. Tell us the problem — we reply with a scope, a
-                timeline and a number.
+                No forms, no ticket queues. Hit the button and your mail app
+                opens with everything pre-filled — the person who reads it is
+                the person who will build it. We reply with a scope, a timeline
+                and a number.
               </p>
 
               <div className="mt-8 rounded-2xl border border-border bg-background/60 p-5">
@@ -114,24 +121,23 @@ export function Contact() {
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
                   Email the studio
                 </p>
-                <a
-                  href={`mailto:${STUDIO.email}`}
-                  className="mt-3 block break-all font-mono text-lg font-semibold text-foreground transition-colors hover:text-mint sm:text-xl"
-                >
-                  {STUDIO.email}
-                </a>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  Our inbox opens straight from the button below — the address
+                  is already filled in for you.
+                </p>
 
                 <div className="mt-6 flex flex-col gap-3">
-                  <a
-                    href={mailto}
+                  <button
+                    type="button"
+                    onClick={openMailApp}
                     className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-mint px-6 text-sm font-semibold text-[#04130c] transition-transform hover:-translate-y-0.5"
                   >
                     <Mail className="h-4 w-4" aria-hidden="true" />
                     Write us an email
-                  </a>
+                  </button>
                   <button
                     type="button"
-                    onClick={copyEmail}
+                    onClick={copyAddress}
                     aria-live="polite"
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-border bg-background/60 px-6 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
                   >
@@ -143,15 +149,25 @@ export function Contact() {
                     ) : (
                       <>
                         <Copy className="h-4 w-4" aria-hidden="true" />
-                        Copy the address
+                        Copy our address instead
                       </>
                     )}
                   </button>
                 </div>
 
                 <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
-                  The button opens your mail app with a subject and a starter
-                  brief already filled in. We usually reply within a day.
+                  The first button opens your mail app with a subject and a
+                  starter brief already filled in. We usually reply within a
+                  day. Not a mail-app person?{" "}
+                  <a
+                    href={STUDIO.github}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="font-medium text-mint hover:underline"
+                  >
+                    Find us on GitHub
+                  </a>
+                  .
                 </p>
               </div>
             </div>
