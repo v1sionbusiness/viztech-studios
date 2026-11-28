@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Logo } from "@/components/site/logo";
-import { NAV_LINKS, PROJECTS } from "@/lib/site";
+import { NAV_LINKS, PROJECTS, STUDIO } from "@/lib/site";
 
 export function Footer() {
   return (
@@ -14,15 +14,24 @@ export function Footer() {
               Android apps, websites and interface systems — designed, built and shipped
               by one small team.
             </p>
-            <a
-              href="https://github.com/ViztechStudios"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-mint hover:underline"
-            >
-              github.com/ViztechStudios
-              <span aria-hidden="true">↗</span>
-            </a>
+            <div className="mt-5 flex flex-col gap-2 text-sm">
+              <a
+                href={`mailto:${STUDIO.email}`}
+                className="inline-flex items-center gap-2 font-medium text-mint hover:underline"
+              >
+                {STUDIO.email}
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a
+                href={STUDIO.github}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"
+              >
+                github.com/ViztechStudios
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
 
           <nav aria-label="Site" className="md:col-span-3">

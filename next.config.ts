@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
-  /* config options here */
+  /* "standalone" output is not compatible with @opennextjs/cloudflare */
   typescript: {
     ignoreBuildErrors: true,
   },
