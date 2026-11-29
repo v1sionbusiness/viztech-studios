@@ -57,8 +57,9 @@ server.log
 .wrangler
 cloudflare-env.d.ts
 
-# local scratch
+# local scratch — but keep the release-sync script that the build runs
 .tmp/
-scripts/
+scripts/*
+!scripts/fetch-releases.mjs
 dev.log
 server.log
