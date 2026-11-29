@@ -230,7 +230,7 @@ export function Hero() {
               <ShieldCheck className="h-4 w-4 text-mint" />
               <div className="leading-tight">
                 <p className="text-[11px] font-semibold">Signed APK</p>
-                <p className="text-[10px] text-muted-foreground">v4.4.0 · GitHub Release</p>
+                <p className="text-[10px] text-muted-foreground">v4.5.0 · GitHub Release</p>
               </div>
             </div>
 

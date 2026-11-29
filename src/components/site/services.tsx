@@ -1,4 +1,4 @@
-import { Check, PenTool, Globe, Smartphone } from "lucide-react";
+import { Check, Globe, PenTool, Smartphone, ArrowUpRight } from "lucide-react";
 
 import { Reveal } from "@/components/site/reveal";
 import { SERVICES } from "@/lib/site";
@@ -59,21 +59,50 @@ export function Services() {
                     ))}
                   </ul>
 
-                  <div className="mt-auto flex flex-wrap gap-1.5 pt-6">
-                    {service.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-border bg-background/40 px-2.5 py-1 font-mono text-[10px] text-muted-foreground"
-                      >
-                        {tag}
+                  <div className="mt-auto pt-6">
+                    <div className="flex items-baseline justify-between border-t border-border pt-5">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                        Starting at
                       </span>
-                    ))}
+                      <span className="font-display text-2xl italic text-mint">
+                        {service.price}
+                      </span>
+                    </div>
+                    <a
+                      href="#contact"
+                      className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-border bg-background/50 text-sm font-semibold text-foreground transition-colors hover:border-mint/50 hover:bg-mint/10 hover:text-foreground"
+                    >
+                      Inquire about {service.title.toLowerCase()}
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                    </a>
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {service.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-border bg-background/40 px-2.5 py-1 font-mono text-[10px] text-muted-foreground"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </article>
               </Reveal>
             );
           })}
         </div>
+
+        <Reveal delay={0.2}>
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            Listed prices are starting points for typical builds, not guaranteed fixed
+            quotations — final pricing depends on complexity, features, integrations and
+            requirements.{" "}
+            <a href="#contact" className="font-medium text-mint hover:underline">
+              Ask for a fixed quote
+            </a>
+            .
+          </p>
+        </Reveal>
       </div>
     </section>
   );

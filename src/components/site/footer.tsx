@@ -16,7 +16,7 @@ export function Footer() {
             </p>
             <div className="mt-5 flex flex-col gap-2 text-sm">
               <Link
-                href="#contact"
+                href="/#contact"
                 className="inline-flex items-center gap-2 font-medium text-mint hover:underline"
               >
                 Start a project
@@ -51,10 +51,18 @@ export function Footer() {
               ))}
               <li>
                 <Link
-                  href="#contact"
+                  href="/#contact"
                   className="text-sm text-foreground/75 transition-colors hover:text-foreground"
                 >
                   Contact
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/privacy/"
+                  className="text-sm text-foreground/75 transition-colors hover:text-foreground"
+                >
+                  Privacy
                 </Link>
               </li>
             </ul>
@@ -74,18 +82,38 @@ export function Footer() {
                     className="text-sm text-foreground/75 transition-colors hover:text-foreground"
                   >
                     {project.title}
+                    <span aria-hidden="true" className="ml-1.5 text-xs">
+                      ↗
+                    </span>
                   </a>
                 </li>
               ))}
             </ul>
+            <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
+              Prefer social? Everything we make is public on{" "}
+              <a
+                href={STUDIO.github}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="text-foreground/80 underline-offset-2 hover:underline"
+              >
+                GitHub
+              </a>{" "}
+              — releases, source and issue trackers included.
+            </p>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Viztech Studios. All rights reserved.</p>
-          <p className="font-mono uppercase tracking-[0.16em]">
-            Built with Next.js · Tailwind · TypeScript
-          </p>
+          <div className="flex items-center gap-4">
+            <Link href="/privacy/" className="hover:text-foreground">
+              Privacy
+            </Link>
+            <span className="font-mono uppercase tracking-[0.16em]">
+              Built with Next.js · Tailwind · TypeScript
+            </span>
+          </div>
         </div>
       </div>
     </footer>

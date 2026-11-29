@@ -2,22 +2,24 @@ import { Contact } from "@/components/site/contact";
 import { Faq } from "@/components/site/faq";
 import { Footer } from "@/components/site/footer";
 import { Hero } from "@/components/site/hero";
+import { JournalTeaser } from "@/components/site/journal-teaser";
 import { Navbar } from "@/components/site/navbar";
 import { Pricing } from "@/components/site/pricing";
 import { Process } from "@/components/site/process";
 import { Services } from "@/components/site/services";
 import { Studio } from "@/components/site/studio";
+import { Trust } from "@/components/site/trust";
 import { Work } from "@/components/site/work";
 
 const CAPABILITIES = [
-  "APK Development",
-  "Website Creation",
-  "UI Design",
+  "Application Development",
+  "Website Development",
+  "UI/UX Design",
   "Design Systems",
+  "Android APKs",
   "React Native",
   "Next.js",
-  "TypeScript",
-  "GitHub Actions",
+  "E-Commerce",
   "PWA",
   "EAS Builds",
 ];
@@ -58,7 +60,9 @@ export default function Home() {
         <Process />
         <Pricing />
         <Studio />
+        <Trust />
         <Faq />
+        <JournalTeaser />
         <Contact />
       </main>
       <Footer />

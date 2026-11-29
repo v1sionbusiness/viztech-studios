@@ -27,6 +27,12 @@ export function Studio() {
                 We work best with founders and small teams who already know what problem
                 they are solving and need someone to ship the thing.
               </p>
+              <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+                The plan from here is simple: keep building products we run ourselves —
+                Aiserie Tracks is already one of them — and hold client work to the same
+                bar. Every app, site and interface that leaves this studio should be
+                something we would be happy to maintain ourselves.
+              </p>
             </Reveal>
 
             <Reveal delay={0.1} className="mt-8">
@@ -36,7 +42,7 @@ export function Studio() {
                 </p>
                 <dl className="mt-4 space-y-3 text-sm">
                   {[
-                    ["Disciplines", "APK development · websites · UI design"],
+                    ["Disciplines", "Application development · websites · UI/UX design"],
                     ["Stack", "TypeScript, React Native, Next.js, Tailwind"],
                     ["Release", "Signed APKs, GitHub Actions, free-tier hosting"],
                     ["Data", "On-device first — no cloud, no trackers"],
@@ -86,7 +92,8 @@ export function Studio() {
                     "Expo",
                     "Next.js",
                     "Tailwind",
-                    "Prisma",
+                    "ML Kit",
+                    "Figma",
                     "GitHub Actions",
                     "EAS",
                     "Render",

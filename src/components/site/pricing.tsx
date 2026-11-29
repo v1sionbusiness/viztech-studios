@@ -1,7 +1,7 @@
 import { Check, Clock } from "lucide-react";
 
 import { Reveal } from "@/components/site/reveal";
-import { PACKAGES, STUDIO } from "@/lib/site";
+import { PACKAGES } from "@/lib/site";
 
 export function Pricing() {
   return (
@@ -12,12 +12,15 @@ export function Pricing() {
             Pricing
           </p>
           <h2 className="mt-4 text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
-            Clear packages.{" "}
-            <span className="font-display italic text-mint">Fixed quotes.</span>
+            Honest starting prices.{" "}
+            <span className="font-display italic text-mint">Fixed quotes after scoping.</span>
           </h2>
           <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-            Pick the closest fit and email us — every quote is fixed before work
-            starts, so there are no surprises halfway through.
+            Websites start at ₱15,000, applications at ₱40,000, UI/UX design at ₱80,000.
+            These are starting points for typical builds — not guaranteed fixed
+            quotations. After a short scoping conversation you receive a fixed quote in
+            writing, based on complexity, features, integrations and requirements — and
+            that quote is the number you pay.
           </p>
         </div>
 
@@ -66,24 +69,26 @@ export function Pricing() {
                 ))}
               </ul>
               <a
-                href={`mailto:${STUDIO.email}?subject=${encodeURIComponent(
-                  `Package inquiry — ${pkg.name}`
-                )}`}
+                href="#contact"
                 className={
                   pkg.featured
                     ? "mt-7 inline-flex h-11 items-center justify-center rounded-full bg-mint px-5 text-sm font-semibold text-[#04130c] transition-transform hover:-translate-y-0.5"
                     : "mt-7 inline-flex h-11 items-center justify-center rounded-full border border-border bg-background/60 px-5 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
                 }
               >
-                Ask about this package
+                Inquire about this package
               </a>
             </div>
           ))}
         </div>
 
         <p className="mt-8 text-center text-sm text-muted-foreground">
-          Prices are starting points for typical builds — something in between?
-          Email us anyway, we scope to your budget.
+          Every quote is fixed before work starts, so there are no surprises halfway
+          through. Something in between the packages?{" "}
+          <a href="#contact" className="font-medium text-mint hover:underline">
+            Send an inquiry
+          </a>{" "}
+          — we scope to your budget.
         </p>
       </Reveal>
     </section>

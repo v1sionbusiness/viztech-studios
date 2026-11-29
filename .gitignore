@@ -56,3 +56,9 @@ server.log
 .open-next
 .wrangler
 cloudflare-env.d.ts
+
+# local scratch
+.tmp/
+scripts/
+dev.log
+server.log

@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   // "standalone" is required by @opennextjs/cloudflare
   output: isStaticExport ? "export" : "standalone",
   images: { unoptimized: isStaticExport },
+  // GitHub Pages needs directory-style routes (out/work/x/index.html)
+  trailingSlash: isStaticExport,
   typescript: {
     ignoreBuildErrors: true,
   },

@@ -57,7 +57,7 @@ export function Navbar() {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <a
-              href="#contact"
+              href="/#contact"
               className="hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 md:inline-flex"
             >
               Start a project
@@ -90,7 +90,7 @@ export function Navbar() {
               ))}
               <li className="mt-1 border-t border-border pt-2">
                 <a
-                  href="#contact"
+                  href="/#contact"
                   onClick={() => setOpen(false)}
                   className="block rounded-xl bg-primary px-4 py-3 text-center text-base font-semibold text-primary-foreground"
                 >
