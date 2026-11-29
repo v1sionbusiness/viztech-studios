@@ -30,12 +30,32 @@ src/
   content/        # generated release snapshot (build input)
 scripts/
   fetch-releases.mjs  # release-sync script, runs before every build
+  portal-new.mjs      # create a client portal entry (Access ID + code)
+  portal-build.mjs    # encrypt client data for publication
+portal/           # client portal source data (git-ignored — see portal/README.md)
+backend/
+  portal-api/     # companion worker: D1 accounts backend for the portal
 public/
   screenshots/   # real product captures used across the site
+  portal/        # encrypted portal payloads (only ciphertext is committed)
 ```
 
 Content lives in `src/lib/*.ts` — editing a service, a case study, a journal
 entry or the founder profile is a data edit, not a redesign.
+
+## Client portal
+
+Active clients get a private, encrypted project page at
+[viztechstudios.online/portal](https://viztechstudios.online/portal/) behind a
+personal Access ID + access code.
+
+- **Owner workflow and security model:** see [`portal/README.md`](portal/README.md).
+- Plain client data and access codes live only on the studio machine
+  (`portal/` is git-ignored); what deploys is AES-256-GCM ciphertext that opens
+  only in the client's browser.
+- **Optional account backend:** [`backend/portal-api`](backend/portal-api) is a
+  small Cloudflare Worker + D1 with per-client accounts and an admin API. When
+  deployed, the portal login upgrades to account mode automatically.
 
 ## Run locally
 

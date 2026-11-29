@@ -272,7 +272,7 @@ function OptionCard({
         </span>
         {selected && (
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-mint">
-            <Check className="h-3.5 w-3.5 text-[#04130c]" aria-hidden="true" />
+            <Check className="h-3.5 w-3.5 text-accent-ink" aria-hidden="true" />
           </span>
         )}
       </span>
@@ -313,7 +313,7 @@ function Chip({
           selected ? "border-mint bg-mint" : "border-muted-foreground/40"
         )}
       >
-        {selected && <Check className="h-3 w-3 text-[#04130c]" aria-hidden="true" />}
+        {selected && <Check className="h-3 w-3 text-accent-ink" aria-hidden="true" />}
       </span>
       {label}
     </button>
@@ -1001,7 +1001,7 @@ export function InquiryWizard() {
                     onClick={submit}
                     disabled={locked}
                     className={cn(
-                      "group inline-flex h-12 items-center gap-2 rounded-full bg-mint px-7 text-sm font-semibold text-[#04130c] transition-transform hover:-translate-y-0.5",
+                      "group inline-flex h-12 items-center gap-2 rounded-full bg-mint px-7 text-sm font-semibold text-accent-ink transition-transform hover:-translate-y-0.5",
                       locked && "cursor-not-allowed opacity-70 hover:translate-y-0"
                     )}
                   >

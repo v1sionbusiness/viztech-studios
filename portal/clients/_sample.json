@@ -1,0 +1,46 @@
+{
+  "_readme": "Sample client file — shows every available field. Files starting with '_' are skipped by portal:build. Copy this shape into a real file created by `bun run portal:new`.",
+  "id": "VZ-SAMPLE",
+  "client": {
+    "name": "Sample Client",
+    "company": "Sample Company",
+    "email": "client@example.com"
+  },
+  "projects": [
+    {
+      "id": "p1",
+      "name": "Sample website build",
+      "status": "development",
+      "summary": "A five-page marketing site with a quotation flow and CMS-driven blog.",
+      "stack": ["Next.js", "TypeScript", "Tailwind CSS"],
+      "updated": "2026-11-29",
+      "milestones": [
+        { "title": "Discovery call and scope agreed", "status": "done", "date": "2026-11-20" },
+        { "title": "Wireframes approved", "status": "done", "date": "2026-11-24" },
+        { "title": "Homepage and templates built", "status": "current", "date": "Week of Dec 1", "note": "Staging link below — feedback by Friday, please" },
+        { "title": "Content load and QA", "status": "next" },
+        { "title": "Launch", "status": "next" }
+      ],
+      "deliverables": [
+        { "title": "Staging build v0.3", "date": "2026-11-28", "url": "https://example.com/", "note": "Desktop + mobile" },
+        { "title": "Design system sheet", "date": "2026-11-25" }
+      ]
+    }
+  ],
+  "announcements": [
+    {
+      "date": "2026-11-29",
+      "title": "Staging build is up",
+      "body": "The staging link above has the new homepage. Two more page templates land this week."
+    }
+  ],
+  "invoices": [
+    { "number": "INV-2026-001", "date": "2026-11-21", "amount": 15000, "currency": "PHP", "status": "paid", "note": "Milestone 1 — deposit" },
+    { "number": "INV-2026-002", "date": "2026-11-28", "amount": 15000, "currency": "PHP", "status": "sent" }
+  ],
+  "history": [
+    { "date": "2026-11-20", "event": "Project kickoff — scope agreed" },
+    { "date": "2026-11-25", "event": "Design system delivered" },
+    { "date": "2026-11-28", "event": "Staging build v0.3 delivered" }
+  ]
+}

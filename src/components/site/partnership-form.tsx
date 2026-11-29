@@ -313,7 +313,7 @@ export function PartnershipForm() {
               type="submit"
               disabled={locked}
               className={cn(
-                "group inline-flex h-12 items-center gap-2 rounded-full bg-mint px-7 text-sm font-semibold text-[#04130c] transition-transform hover:-translate-y-0.5",
+                "group inline-flex h-12 items-center gap-2 rounded-full bg-mint px-7 text-sm font-semibold text-accent-ink transition-transform hover:-translate-y-0.5",
                 locked && "cursor-not-allowed opacity-70"
               )}
             >

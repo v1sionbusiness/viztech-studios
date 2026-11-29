@@ -53,7 +53,7 @@ const SECTIONS: { heading: string; paragraphs: string[] }[] = [
     heading: "Delivery, support and maintenance",
     paragraphs: [
       "Timeline estimates are given per project in the written quotation and assume prompt feedback and available materials. Every delivery includes 30 days of free fixes for defects in the agreed scope. After that window, support continues under a monthly retainer or on a per-request basis, as agreed in writing.",
-      "The client portal described on this site is a planned feature and not currently available; until it launches, project updates are delivered by email and milestone demos.",
+      "Active clients receive access to the client portal by invitation — a private, encrypted page showing project status, milestones, deliverables and invoices. Portal data is published encrypted and can only be opened with the client's own access code; the studio can revoke or re-issue access at any time. Portal access does not replace the written quotation and project agreement.",
     ],
   },
   {

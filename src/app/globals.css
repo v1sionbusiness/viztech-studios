@@ -123,7 +123,8 @@
 
 /* ------------------------------------------------------------------ */
 /* Viztech Studios brand palette — black · metallic silver · white      */
-/* · neon green. Flat surfaces, hairline borders, one green accent.     */
+/* · lime green (sampled from the studio logo mark, #4CF31D). Flat       */
+/* surfaces, hairline borders, one green accent.                       */
 /* ------------------------------------------------------------------ */
 
 :root {
@@ -144,14 +145,15 @@
   --destructive: #b42318;
   --border: rgba(11, 13, 15, 0.12);
   --input: rgba(11, 13, 15, 0.16);
-  --ring: #0e7c46;
-  --chart-1: #0e7c46;
+  --ring: #237a08;
+  --chart-1: #237a08;
   --chart-2: #475569;
   --chart-3: #b45309;
   --chart-4: #64748b;
   --chart-5: #334155;
-  --mint: #0e9f56;
-  --glow: rgba(14, 159, 86, 0.1);
+  --mint: #237a08;
+  --glow: rgba(35, 122, 8, 0.08);
+  --accent-ink: #ffffff;
 }
 
 .dark {
@@ -172,18 +174,20 @@
   --destructive: #f87171;
   --border: rgba(238, 241, 244, 0.1);
   --input: rgba(238, 241, 244, 0.14);
-  --ring: #4ade80;
-  --chart-1: #4ade80;
+  --ring: #4cf31d;
+  --chart-1: #4cf31d;
   --chart-2: #94a3b8;
   --chart-3: #fb7185;
   --chart-4: #fbbf24;
   --chart-5: #64748b;
-  --mint: #4ade80;
-  --glow: rgba(74, 222, 128, 0.1);
+  --mint: #4cf31d;
+  --glow: rgba(76, 243, 29, 0.1);
+  --accent-ink: #0a1405;
 }
 
 @theme inline {
   --color-mint: var(--mint);
+  --color-accent-ink: var(--accent-ink);
   --color-silver: var(--muted-foreground);
   --font-display: var(--font-instrument-serif);
 }

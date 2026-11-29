@@ -3,39 +3,46 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Viztech Studios mark — 3.1.
- * A precise geometric V on a flat neon-green tile, with a rotated-square
- * "vertex node" set above the apex: the spark where an idea becomes a product.
+ * The Viztech Studios mark — the V and its green cap.
+ *
+ * A bold metallic V whose right arm is cut, the missing fragment continuing
+ * past the break in lime green: the same mark as the studio logo, drawn as
+ * clean geometry so it stays crisp from favicon size to full scale.
  */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 40 40"
+      viewBox="0 0 86 56"
       aria-hidden="true"
-      className={cn("h-9 w-9", className)}
+      className={cn("h-8 w-auto", className)}
       fill="none"
+      role="presentation"
     >
-      <rect x="1" y="1" width="38" height="38" rx="11" fill="var(--mint)" />
-      <path
-        d="M11.5 12.4 20 28.8l8.5-16.4"
-        stroke="#04130c"
-        strokeWidth="3.3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <rect
-        x="18.55"
-        y="8.05"
-        width="2.9"
-        height="2.9"
-        rx="0.8"
-        transform="rotate(45 20 9.5)"
-        fill="#04130c"
-      />
+      <defs>
+        <linearGradient id="vz-arm-l" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#EDEFF2" />
+          <stop offset="1" stopColor="#A6ACB4" />
+        </linearGradient>
+        <linearGradient id="vz-arm-r" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#CFD4DA" />
+        </linearGradient>
+        <linearGradient id="vz-cap" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#7CFF5B" />
+          <stop offset="1" stopColor="#3BC70F" />
+        </linearGradient>
+      </defs>
+      <polygon points="0,2 16,2 40,30 42,54 34,54" fill="url(#vz-arm-l)" />
+      <polygon points="40,30 58,10 65.7,21.9 48,54 41,54" fill="url(#vz-arm-r)" />
+      <polygon points="61,6 77,5 83,16.5 68,18" fill="url(#vz-cap)" />
     </svg>
   );
 }
 
+/**
+ * The lockup: mark · hairline divider · VIZTECH / STUDIOS — mirroring the
+ * structure of the studio's logo.
+ */
 export function Logo({ className }: { className?: string }) {
   // Scrolls to the top without appending "#top" to the URL.
   const scrollToTop = (event: React.MouseEvent) => {
@@ -47,16 +54,17 @@ export function Logo({ className }: { className?: string }) {
     <a
       href="/"
       onClick={scrollToTop}
-      className={cn("group inline-flex items-center gap-2.5", className)}
+      className={cn("group inline-flex items-center gap-3", className)}
       aria-label="Viztech Studios — home"
     >
-      <LogoMark className="transition-transform duration-300 group-hover:-rotate-6" />
+      <LogoMark className="h-8 w-auto transition-transform duration-300 group-hover:-rotate-3 sm:h-9" />
+      <span aria-hidden="true" className="h-8 w-px self-center bg-border sm:h-9" />
       <span className="flex flex-col leading-none">
-        <span className="text-[15px] font-semibold tracking-tight">
-          Viztech<span className="text-muted-foreground"> Studios</span>
+        <span className="text-[15px] font-bold uppercase tracking-[0.05em]">
+          Viztech
         </span>
-        <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.22em] text-muted-foreground">
-          apps · web · ui
+        <span className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.42em] text-muted-foreground">
+          Studios
         </span>
       </span>
     </a>

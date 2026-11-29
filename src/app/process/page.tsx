@@ -128,8 +128,12 @@ export default function ProcessPage() {
               <Link href="/terms/" className="text-foreground underline-offset-2 hover:underline">
                 terms page
               </Link>
-              . The client portal described there is planned, not live — project updates arrive by
-              email and milestone demos until it ships.
+              . Active clients also get access to the{" "}
+              <Link href="/portal/" className="text-foreground underline-offset-2 hover:underline">
+                client portal
+              </Link>{" "}
+              — a private, encrypted page with live project status, milestones, deliverables and
+              invoices — alongside direct email updates.
             </p>
           </Reveal>
         </div>

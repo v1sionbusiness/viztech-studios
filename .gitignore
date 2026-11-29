@@ -61,5 +61,14 @@ cloudflare-env.d.ts
 .tmp/
 scripts/*
 !scripts/fetch-releases.mjs
+!scripts/portal-new.mjs
+!scripts/portal-build.mjs
 dev.log
 server.log
+
+# client portal — plain client data and access codes never leave this machine
+# (only the encrypted output in public/portal/ is committed; see portal/README.md)
+/portal/clients/*
+!/portal/clients/_sample.json
+/portal/codes.json
+

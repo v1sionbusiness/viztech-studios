@@ -38,7 +38,13 @@ export const metadata: Metadata = {
     "Philippines",
   ],
   authors: [{ name: "Viztech Studios" }],
-  icons: { icon: "/logo.svg" },
+  icons: {
+    icon: [
+      { url: "/brand/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/brand/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   openGraph: {
     title: "Viztech Studios — We turn ideas into digital products",
     description:

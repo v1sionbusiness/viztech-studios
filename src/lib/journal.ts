@@ -31,6 +31,51 @@ export const JOURNAL_CATEGORIES = [
 
 export const POSTS: JournalPost[] = [
   {
+    slug: "client-portal-live",
+    title: "The client portal is live: real logins, encrypted project pages",
+    date: "2026-11-29",
+    category: "Product Updates",
+    excerpt:
+      "The portal we have been previewing honestly for two versions now exists: invited clients sign in with an Access ID and code, and their project page — encrypted with AES-256-GCM — opens only in their browser. A full account backend is included for when it is needed.",
+    cover: "/screenshots/portal-live.jpg",
+    coverAlt: "The Viztech Studios client portal sign-in, with Access ID and access code fields",
+    minutes: 5,
+    sections: [
+      {
+        paragraphs: [
+          "When this site was rebuilt as version 3.0, the client portal page ended with a promise: no fake dashboards, no pretend logins — the portal would ship when the security behind it was real. Today it ships, in two forms, and both are in the repository right now.",
+        ],
+      },
+      {
+        heading: "What went live",
+        paragraphs: [
+          "Active clients receive a personal Access ID (it looks like VZ-4KP9QA) and an access code by email. On the portal page, those two open a private dashboard: live project status, milestones with progress, deliverables and staging links, announcements, invoice records and a full delivery history. Signing out clears the page; the data stays encrypted the whole time.",
+          "This is not a preview. The page you reach after login is generated from the same project data the studio tracks internally, published per client and updated on every deploy.",
+        ],
+      },
+      {
+        heading: "How the security works",
+        paragraphs: [
+          "The interesting constraint: the studio site is a static export on GitHub Pages. No server, no database — and no appetite for a fake login screen. So the portal encrypts before it publishes. Each client's data is sealed with AES-256-GCM, and the key is derived from that client's access code with PBKDF2-SHA256 at 310,000 iterations. The encrypted file is public, but meaningless: the code never ships with the site, and decryption happens in the client's own browser, only after the correct code is entered. A wrong code cannot open the file — there is no deny button to hack around, because there is no server to ask.",
+          "Codes are long and random — one hundred bits of entropy — so guessing is not a strategy. Revoking access is one step: re-encrypt the client's file with a new code, and the old one goes silent immediately. No cookies, no analytics, no tracking scripts are involved; the session lives in the page's memory and ends when the tab closes.",
+        ],
+      },
+      {
+        heading: "And the real backend?",
+        paragraphs: [
+          "The repository now also ships a small companion backend: a Cloudflare Worker with a D1 database (in backend/portal-api) that gives the portal full per-client accounts — email and password, server-side sessions, an admin API for creating clients and issuing credentials. The portal page probes it automatically; when it is deployed and wired in, the login upgrades to account mode with no redesign.",
+          "Why ship both? Because honesty has layers. The encrypted mode runs today, on infrastructure that costs nothing, with security we can explain end to end. The account mode is the right tool the day the studio wants password resets, admin dashboards and server-side revocation. Both modes share the same data shape and the same PBKDF2 parameters, so a client never notices which one is holding the door.",
+        ],
+      },
+      {
+        heading: "For clients",
+        paragraphs: [
+          "If we are building something together and you have not received your Access ID, check the project email — invites go out when work begins. Lost your code? Reply to any project email and a fresh one is issued in a minute. If you are considering a build, start a project and your page is created on day one.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "viztech-studios-3-1",
     title: "Website 3.1: a quieter design, a clearer voice",
     date: "2026-11-29",

@@ -63,7 +63,7 @@ export default function PricingPage() {
                   }
                 >
                   {tier.featured && (
-                    <span className="absolute -top-3 left-6 rounded-full bg-mint px-3 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-[#04130c]">
+                    <span className="absolute -top-3 left-6 rounded-full bg-mint px-3 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-accent-ink">
                       Most requested
                     </span>
                   )}
@@ -75,7 +75,9 @@ export default function PricingPage() {
                     <span className="text-xs text-muted-foreground">starting</span>
                   </div>
                   <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                    {tier.priceNote} · {tier.turnaround}
+                    <span className="whitespace-nowrap">{tier.priceNote}</span>
+                    {" · "}
+                    <span className="whitespace-nowrap">{tier.turnaround}</span>
                   </p>
                   <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{tier.blurb}</p>
 
@@ -192,7 +194,7 @@ export default function PricingPage() {
             </div>
             <Link
               href="/start/"
-              className="group inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-mint px-6 text-sm font-semibold text-[#04130c] transition-transform hover:-translate-y-0.5"
+              className="group inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-mint px-6 text-sm font-semibold text-accent-ink transition-transform hover:-translate-y-0.5"
             >
               Get a custom quote
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
