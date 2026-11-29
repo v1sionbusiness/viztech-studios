@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Logo } from "@/components/site/logo";
 import { ThemeToggle } from "@/components/site/theme-toggle";
-import { NAV_LINKS } from "@/lib/site";
+import { NAV_LINKS, SECONDARY_LINKS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 function hrefMatches(href: string, pathname: string) {
@@ -132,6 +132,31 @@ export function Navbar() {
                       active
                         ? "bg-mint/10 text-foreground"
                         : "text-foreground/85 hover:bg-accent"
+                    )}
+                  >
+                    {link.label}
+                    {active && (
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-mint" />
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+            <li aria-hidden="true" className="mt-1 border-t border-border px-4 pb-1 pt-3">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                More
+              </p>
+            </li>
+            {SECONDARY_LINKS.filter((link) => link.href !== "/start/").map((link) => {
+              const active = isActive(link.href);
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-foreground/75 transition-colors hover:bg-accent",
+                      active && "bg-mint/10 text-foreground"
                     )}
                   >
                     {link.label}

@@ -15,7 +15,7 @@
 //   • why / approach / perspective — short, first-person statements.
 
 export const FOUNDER = {
-  photo: "", // e.g. "/founder.jpg" — empty renders the placeholder monogram
+  photo: "/founder.jpg", // owner portrait — 640x800 crop of the original upload
   photoAlt: "Portrait photograph of the founder of Viztech Studios",
   name: "Ancel",
   role: "Founder — Viztech Studios",

@@ -66,12 +66,20 @@ export function Footer() {
             </a>
           </div>
 
-          <FooterColumn title="Explore" links={NAV_LINKS} />
+          <FooterColumn
+            title="Explore"
+            links={[{ label: "Home", href: "/" }, ...NAV_LINKS]}
+          />
 
           <FooterColumn title="Work & products" links={liveWork} />
 
           <div className="md:col-span-2">
-            <FooterColumn title="More" links={SECONDARY_LINKS} />
+            <FooterColumn
+              title="More"
+              links={SECONDARY_LINKS.filter(
+                (link) => link.href !== "/" && link.href !== "/start/"
+              )}
+            />
           </div>
         </div>
 

@@ -1,14 +1,11 @@
 import { Footer } from "@/components/site/footer";
 import { Hero } from "@/components/site/hero";
-import { JournalTeaser } from "@/components/site/journal-teaser";
 import { Navbar } from "@/components/site/navbar";
 import {
   BuiltByViztech,
-  HowWeWork,
-  InsideViztech,
+  FounderStrip,
   SelectedWork,
   StartAProject,
-  StudioIntro,
   WhatWeDo,
 } from "@/components/site/home-sections";
 
@@ -19,21 +16,15 @@ export default function Home() {
       <main className="flex-1">
         {/* 1 — Hero introduction */}
         <Hero />
-        {/* 2 — Selected work */}
+        {/* 2 — Selected work (full list: /work/) */}
         <SelectedWork />
-        {/* 3 — Built by Viztech */}
-        <BuiltByViztech />
-        {/* 4 — What we do */}
+        {/* 3 — What we do (full services: /services/) */}
         <WhatWeDo />
-        {/* 5 — Inside Viztech */}
-        <InsideViztech />
-        {/* 6 — How we work */}
-        <HowWeWork />
-        {/* 7 — Studio introduction */}
-        <StudioIntro />
-        {/* 8 — Latest development updates */}
-        <JournalTeaser />
-        {/* 9 — Start a project */}
+        {/* 4 — Built by Viztech (full product pages: /products/) */}
+        <BuiltByViztech />
+        {/* 5 — The founder (full story: /studio/) */}
+        <FounderStrip />
+        {/* 6 — Start a project (wizard: /start/) */}
         <StartAProject />
       </main>
       <Footer />

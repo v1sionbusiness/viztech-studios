@@ -24,24 +24,27 @@ export function studioEmail(): string {
   return `${user}${String.fromCharCode(64)}${domain}.${tld}`;
 }
 
-/** Main navigation — clean, multi-page, eight sections. */
+/** Main navigation — five focused tabs. Everything else lives in the mobile
+ *  menu "More" group, the footer and cross-links (services → pricing/process). */
 export const NAV_LINKS = [
-  { label: "Home", href: "/" },
   { label: "Work", href: "/work/" },
   { label: "Services", href: "/services/" },
   { label: "Studio", href: "/studio/" },
-  { label: "Process", href: "/process/" },
-  { label: "Pricing", href: "/pricing/" },
   { label: "Journal", href: "/journal/" },
   { label: "Contact", href: "/contact/" },
 ] as const;
 
-/** Secondary destinations surfaced in the footer and cross-links. */
+/** Secondary destinations — the mobile menu "More" group and the footer
+ *  "More" column. Surfaces skip entries they already show elsewhere
+ *  (the navbar CTA covers Start a project, the Explore column covers Home). */
 export const SECONDARY_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Process", href: "/process/" },
+  { label: "Pricing", href: "/pricing/" },
   { label: "Built by Viztech", href: "/products/" },
-  { label: "Start a project", href: "/start/" },
   { label: "Partnerships", href: "/partnerships/" },
   { label: "Client portal", href: "/portal/" },
+  { label: "Start a project", href: "/start/" },
 ] as const;
 
 export const LEGAL_LINKS = [
