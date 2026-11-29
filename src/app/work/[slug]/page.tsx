@@ -70,6 +70,7 @@ export default async function CaseStudyPage({
       <Navbar />
       <main className="flex-1 px-5 pb-20 pt-28 sm:px-8 sm:pt-32">
         <article className="mx-auto max-w-5xl">
+          {/* 1 — Project introduction */}
           <Reveal>
             <Link
               href="/work/"
@@ -89,22 +90,10 @@ export default async function CaseStudyPage({
               {study.tagline}
             </p>
             <p className="mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground">
-              {study.intro}
+              {study.introduction}
             </p>
 
-            <dl className="mt-10 grid gap-4 rounded-3xl border border-border bg-card/50 p-6 sm:grid-cols-3">
-              <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  Objective
-                </dt>
-                <dd className="mt-1.5 text-sm leading-relaxed text-foreground/90">{study.objective}</dd>
-              </div>
-              <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  Role
-                </dt>
-                <dd className="mt-1.5 text-sm leading-relaxed text-foreground/90">{study.role}</dd>
-              </div>
+            <dl className="mt-10 grid gap-4 rounded-3xl border border-border bg-card p-6 sm:grid-cols-3">
               <div>
                 <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                   Status
@@ -114,32 +103,40 @@ export default async function CaseStudyPage({
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint opacity-60" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-mint" />
                   </span>
-                  {study.status}
+                  {study.meta.status}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                  Current release
+                </dt>
+                <dd className="mt-1.5 text-sm font-medium text-foreground/90">
+                  {study.meta.release}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                  Platforms
+                </dt>
+                <dd className="mt-1.5 text-sm font-medium text-foreground/90">
+                  {study.meta.platforms}
                 </dd>
               </div>
             </dl>
           </Reveal>
 
           <div className="mt-16 space-y-16">
+            {/* 2 — Objective */}
             <Reveal>
               <section>
-                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                  Features &amp; functionality
-                </h2>
-                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {study.features.map((feature) => (
-                    <li key={feature} className="flex gap-3 rounded-2xl border border-border bg-card/50 p-4">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-mint" aria-hidden="true" />
-                      <span className="text-sm leading-relaxed text-foreground/85">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                  Current release: {study.release}
+                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Objective</h2>
+                <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
+                  {study.objective}
                 </p>
               </section>
             </Reveal>
 
+            {/* 3 — Challenge */}
             <Reveal>
               <section>
                 <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -155,13 +152,14 @@ export default async function CaseStudyPage({
               </section>
             </Reveal>
 
+            {/* 4 — Our approach */}
             <Reveal>
               <section>
                 <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                  {study.solution.heading}
+                  {study.approach.heading}
                 </h2>
                 <div className="mt-5 max-w-3xl space-y-4">
-                  {study.solution.paragraphs.map((p) => (
+                  {study.approach.paragraphs.map((p) => (
                     <p key={p.slice(0, 32)} className="text-[15px] leading-relaxed text-muted-foreground">
                       {p}
                     </p>
@@ -170,14 +168,15 @@ export default async function CaseStudyPage({
               </section>
             </Reveal>
 
+            {/* 5 — Design and development */}
             <Reveal>
               <section>
                 <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                  Design &amp; development process
+                  Design &amp; development
                 </h2>
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                  {study.process.map((step) => (
-                    <div key={step.step} className="surface rounded-3xl p-6">
+                  {study.designAndDevelopment.map((step) => (
+                    <div key={step.step} className="rounded-3xl border border-border bg-card p-6">
                       <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-mint">
                         {step.step}
                       </span>
@@ -191,13 +190,31 @@ export default async function CaseStudyPage({
               </section>
             </Reveal>
 
+            {/* 6 — Important features */}
             <Reveal>
               <section>
                 <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                  {study.implementation.heading}
+                  Important features
+                </h2>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {study.features.map((feature) => (
+                    <li key={feature} className="flex gap-3 rounded-2xl border border-border bg-card p-4">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-mint" aria-hidden="true" />
+                      <span className="text-sm leading-relaxed text-foreground/85">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </Reveal>
+
+            {/* 7 — Technical implementation */}
+            <Reveal>
+              <section>
+                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                  {study.technicalImplementation.heading}
                 </h2>
                 <div className="mt-5 max-w-3xl space-y-4">
-                  {study.implementation.paragraphs.map((p) => (
+                  {study.technicalImplementation.paragraphs.map((p) => (
                     <p key={p.slice(0, 32)} className="text-[15px] leading-relaxed text-muted-foreground">
                       {p}
                     </p>
@@ -211,7 +228,7 @@ export default async function CaseStudyPage({
                     {study.tech.map((t) => (
                       <span
                         key={t}
-                        className="rounded-full border border-border bg-card/60 px-3 py-1.5 font-mono text-[11px] text-muted-foreground"
+                        className="rounded-full border border-border bg-card px-3 py-1.5 font-mono text-[11px] text-muted-foreground"
                       >
                         {t}
                       </span>
@@ -221,6 +238,21 @@ export default async function CaseStudyPage({
               </section>
             </Reveal>
 
+            {/* 8 — Final result */}
+            <Reveal>
+              <section>
+                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Final result</h2>
+                <div className="mt-5 max-w-3xl space-y-4">
+                  {study.finalResult.map((p) => (
+                    <p key={p.slice(0, 32)} className="text-[15px] leading-relaxed text-muted-foreground">
+                      {p}
+                    </p>
+                  ))}
+                </div>
+              </section>
+            </Reveal>
+
+            {/* 9 — Project screenshots */}
             <Reveal>
               <section>
                 <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -259,16 +291,13 @@ export default async function CaseStudyPage({
             </Reveal>
           </div>
 
+          {/* 10 — Live project link */}
           <Reveal className="mt-16">
-            <div className="relative overflow-hidden rounded-3xl border border-mint/25 bg-gradient-to-br from-mint/12 via-card to-lime/10 p-7 sm:p-10">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-mint/30 blur-3xl"
-              />
-              <p className="relative font-mono text-[10px] uppercase tracking-[0.22em] text-mint">
-                Explore the project
+            <div className="rounded-3xl border border-mint/25 bg-mint/5 p-7 sm:p-10">
+              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-mint">
+                Live project
               </p>
-              <div className="relative mt-4 flex flex-wrap gap-3">
+              <div className="mt-4 flex flex-wrap gap-3">
                 {study.links.map((link) => (
                   <a
                     key={link.href}
@@ -282,7 +311,7 @@ export default async function CaseStudyPage({
                   </a>
                 ))}
               </div>
-              <p className="relative mt-6 text-sm text-muted-foreground">
+              <p className="mt-6 text-sm text-muted-foreground">
                 Want something like this built for you?{" "}
                 <Link href="/start/" className="inline-flex items-center gap-1 font-medium text-mint hover:underline">
                   Start a project
@@ -295,7 +324,7 @@ export default async function CaseStudyPage({
           <Reveal className="mt-10">
             <Link
               href={`/work/${next.slug}/`}
-              className="group flex items-center justify-between gap-6 rounded-3xl border border-border bg-card/50 p-6 transition-colors hover:bg-accent/60 sm:p-7"
+              className="group flex items-center justify-between gap-6 rounded-3xl border border-border bg-card p-6 transition-colors hover:bg-accent sm:p-7"
             >
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
@@ -321,7 +350,7 @@ export default async function CaseStudyPage({
                       "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
                       c.slug === slug
                         ? "border-mint/50 bg-mint/10 text-mint"
-                        : "border-border bg-card/60 text-muted-foreground hover:bg-accent"
+                        : "border-border bg-card text-muted-foreground hover:bg-accent"
                     )}
                   >
                     {c.title}

@@ -75,7 +75,7 @@ export function JournalFilter({ posts }: { posts: PostCard[] }) {
             href={`/journal/${post.slug}/`}
             className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card/50 transition-all hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.55)]"
           >
-            <div className="aspect-[16/9] overflow-hidden bg-[#0a1511]">
+            <div className="aspect-[16/9] overflow-hidden bg-[#0b0d0f]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={post.cover}

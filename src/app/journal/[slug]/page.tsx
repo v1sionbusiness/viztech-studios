@@ -79,7 +79,7 @@ export default async function JournalPostPage({
           </Reveal>
 
           <Reveal delay={0.08}>
-            <figure className="mt-10 overflow-hidden rounded-3xl border border-border bg-[#0a1511]">
+            <figure className="mt-10 overflow-hidden rounded-3xl border border-border bg-[#0b0d0f]">
               <img
                 src={post.cover}
                 alt={post.coverAlt}
@@ -114,7 +114,7 @@ export default async function JournalPostPage({
           </div>
 
           <Reveal className="mt-14">
-            <div className="rounded-3xl border border-mint/25 bg-gradient-to-br from-mint/12 via-card to-lime/10 p-7">
+            <div className="rounded-3xl border border-mint/25 bg-mint/5 p-7">
               <p className="text-sm leading-relaxed text-muted-foreground">
                 Working on something that should ship?{" "}
                 <Link href="/start/" className="inline-flex items-center gap-1 font-medium text-mint hover:underline">

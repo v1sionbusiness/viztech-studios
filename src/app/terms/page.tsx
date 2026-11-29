@@ -121,7 +121,7 @@ export default function TermsPage() {
           </div>
 
           <Reveal className="mt-14">
-            <div className="rounded-3xl border border-mint/25 bg-gradient-to-br from-mint/12 via-card to-lime/10 p-7">
+            <div className="rounded-3xl border border-mint/25 bg-mint/5 p-7">
               <p className="text-sm leading-relaxed text-muted-foreground">
                 Related reading: the{" "}
                 <Link href="/privacy/" className="font-medium text-mint hover:underline">

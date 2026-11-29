@@ -13,10 +13,10 @@ export function JournalTeaser({ limit = 3 }: { limit?: number }) {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           align="between"
-          eyebrow="Studio journal"
+          eyebrow="Latest development updates"
           title="Notes from"
           accentTitle="the build."
-          copy="Development updates, product announcements, design notes and behind-the-scenes stories — written by the people shipping the work, dated the day things actually happen."
+          copy="Release announcements, development notes and studio updates — written when things actually ship, dated the day they happen."
         />
 
         <div className="mt-14 grid gap-5 md:grid-cols-3">
@@ -26,7 +26,7 @@ export function JournalTeaser({ limit = 3 }: { limit?: number }) {
                 href={`/journal/${post.slug}/`}
                 className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card/50 transition-all hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.55)]"
               >
-                <div className="aspect-[16/9] overflow-hidden bg-[#0a1511]">
+                <div className="aspect-[16/9] overflow-hidden bg-[#0b0d0f]">
                   <img
                     src={post.cover}
                     alt={post.coverAlt}

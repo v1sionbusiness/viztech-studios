@@ -3,8 +3,8 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Viztech Studios mark — 3.0.
- * A precise geometric V inside a mint-to-lime tile, with a rotated-square
+ * Viztech Studios mark — 3.1.
+ * A precise geometric V on a flat neon-green tile, with a rotated-square
  * "vertex node" set above the apex: the spark where an idea becomes a product.
  */
 export function LogoMark({ className }: { className?: string }) {
@@ -15,13 +15,7 @@ export function LogoMark({ className }: { className?: string }) {
       className={cn("h-9 w-9", className)}
       fill="none"
     >
-      <defs>
-        <linearGradient id="viz-g" x1="6" y1="3" x2="34" y2="37" gradientUnits="userSpaceOnUse">
-          <stop stopColor="var(--mint)" />
-          <stop offset="1" stopColor="var(--lime)" />
-        </linearGradient>
-      </defs>
-      <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#viz-g)" />
+      <rect x="1" y="1" width="38" height="38" rx="11" fill="var(--mint)" />
       <path
         d="M11.5 12.4 20 28.8l8.5-16.4"
         stroke="#04130c"

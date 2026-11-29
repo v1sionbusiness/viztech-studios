@@ -588,7 +588,7 @@ export function InquiryWizard() {
           aria-label="Wizard progress"
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-mint to-lime transition-all duration-500"
+            className="h-full rounded-full bg-mint transition-all duration-500"
             style={{ width: `${progress}%` }}
           />
         </div>

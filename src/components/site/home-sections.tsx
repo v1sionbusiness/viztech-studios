@@ -1,40 +1,41 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Globe,
-  PenTool,
-  Rocket,
-  Smartphone,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Globe, PenTool, Smartphone } from "lucide-react";
 
 import { PhoneFrame } from "@/components/site/frames";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Reveal } from "@/components/site/reveal";
 import { EmailActions } from "@/components/site/email-actions";
+import { FOUNDER } from "@/lib/founder";
+import { INSIDE_ENTRIES } from "@/lib/inside";
 import { PROCESS_STAGES } from "@/lib/process-stages";
 import { PROJECTS } from "@/lib/projects";
 import { FLAGSHIP_VERSION } from "@/lib/products";
 import { SERVICES } from "@/lib/services";
-import { ACHIEVEMENTS, STUDIO, STUDIO_PRINCIPLES } from "@/lib/site";
+import { STUDIO_PRINCIPLES } from "@/lib/site";
 
 const SERVICE_ICONS = { Globe, Smartphone, PenTool } as const;
 
+function stageSlug(title: string) {
+  return title
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 /* ------------------------------------------------------------------ */
-/* B. Featured projects                                                */
+/* 2. Selected work                                                    */
 /* ------------------------------------------------------------------ */
 
-export function FeaturedProjects() {
+export function SelectedWork() {
   return (
     <section id="work" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           align="between"
-          eyebrow="Featured work"
-          title="Built and shipped,"
-          accentTitle="not shelved."
-          copy="Three products, three different problems: a cross-platform finance app, the product site that sells it, and a storefront built to survive a drop. Every card opens a full case study."
+          eyebrow="Selected work"
+          title="Built and shipped."
+          copy="Three products in production right now. Each one has a full case study written as a development record — the objective, the challenge, the approach and the result."
         />
 
         <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -42,17 +43,9 @@ export function FeaturedProjects() {
             <Reveal key={project.id} delay={i * 0.08}>
               <Link
                 href={project.caseStudy}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card/50 transition-all hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.55)]"
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition-all hover:-translate-y-1 hover:border-mint/40"
               >
-                <div
-                  className={`relative aspect-[16/10] overflow-hidden ${
-                    project.accent === "mint"
-                      ? "bg-[#07130d]"
-                      : project.accent === "slate"
-                        ? "bg-[#0b1216]"
-                        : "bg-[#0a0a0a]"
-                  }`}
-                >
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#0b0d0f]">
                   <img
                     src={project.cover}
                     alt={project.coverAlt}
@@ -64,7 +57,7 @@ export function FeaturedProjects() {
                       project.accent === "mint" ? "object-cover object-[50%_20%]" : "object-cover object-top"
                     } transition-transform duration-500 group-hover:scale-[1.03]`}
                   />
-                  <span className="absolute left-4 top-4 rounded-full bg-black/45 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85 backdrop-blur">
+                  <span className="absolute left-4 top-4 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85">
                     {project.category}
                   </span>
                 </div>
@@ -93,9 +86,9 @@ export function FeaturedProjects() {
         <Reveal delay={0.15} className="mt-10 text-center">
           <Link
             href="/work/"
-            className="group inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card/60 px-6 text-sm font-semibold transition-colors hover:bg-accent"
+            className="group inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-6 text-sm font-semibold transition-colors hover:bg-accent"
           >
-            All work &amp; case studies
+            All work &amp; development evidence
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </Reveal>
@@ -105,91 +98,23 @@ export function FeaturedProjects() {
 }
 
 /* ------------------------------------------------------------------ */
-/* C. What we do                                                        */
-/* ------------------------------------------------------------------ */
-
-export function WhatWeDo() {
-  return (
-    <section id="services" className="scroll-mt-24 border-y border-border bg-card/30 px-5 py-20 sm:px-8 sm:py-28">
-      <div className="mx-auto max-w-6xl">
-        <SectionHeading
-          eyebrow="What we do"
-          title="Three disciplines,"
-          accentTitle="one team."
-          copy="Application development, website development and UI/UX design — scoped, designed, engineered and shipped by the same hands. Starting prices are indicative; every project gets a fixed written quote."
-        />
-
-        <div className="mt-14 grid gap-6 lg:grid-cols-3">
-          {SERVICES.map((service, i) => {
-            const Icon = SERVICE_ICONS[service.icon];
-            return (
-              <Reveal key={service.slug} delay={i * 0.08}>
-                <Link
-                  href={`/services/#${service.slug}`}
-                  className="group flex h-full flex-col rounded-3xl border border-border bg-card/60 p-7 transition-all hover:-translate-y-1 hover:border-mint/30 hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/12 ring-1 ring-mint/20">
-                      <Icon className="h-5 w-5 text-mint" aria-hidden="true" />
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                      {service.eyebrow}
-                    </span>
-                  </div>
-                  <h3 className="mt-5 text-lg font-semibold tracking-tight">{service.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    {service.summary}
-                  </p>
-                  <ul className="mt-5 space-y-1.5">
-                    {service.points.slice(0, 4).map((point) => (
-                      <li
-                        key={point}
-                        className="flex items-start gap-2 text-[13px] text-foreground/80"
-                      >
-                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint" />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-auto flex items-center justify-between pt-6">
-                    <span className="text-sm">
-                      <span className="font-semibold text-foreground">{service.price}</span>
-                      <span className="ml-1.5 text-xs text-muted-foreground">starting</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-mint">
-                      Details
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* D. Built by Viztech                                                  */
+/* 3. Built by Viztech                                                 */
 /* ------------------------------------------------------------------ */
 
 export function BuiltByViztech() {
   const flagship = FLAGSHIP_VERSION;
   return (
-    <section id="products" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
+    <section id="products" className="scroll-mt-24 border-y border-border bg-card/40 px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           align="between"
           eyebrow="Built by Viztech"
-          title="We don't just build for clients —"
-          accentTitle="we build products."
-          copy="Aiserie Tracks is a Viztech product: designed, engineered, released and maintained by the studio, in production across Android, iOS and web."
+          title="We build our own products."
+          copy="Aiserie Tracks is a Viztech product — designed, engineered, released and maintained by the studio, in production across Android, iOS and web."
         />
 
         <Reveal className="mt-14">
-          <div className="grid items-center gap-10 rounded-[32px] border border-mint/20 bg-gradient-to-br from-mint/8 via-card to-lime/6 p-7 sm:p-10 lg:grid-cols-12">
+          <div className="grid items-center gap-10 rounded-[32px] border border-border bg-card p-7 sm:p-10 lg:grid-cols-12">
             <div className="grid grid-cols-2 gap-4 lg:col-span-5">
               <PhoneFrame
                 src="/screenshots/aiserie-app-home.jpg"
@@ -206,11 +131,10 @@ export function BuiltByViztech() {
 
             <div className="lg:col-span-7">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-mint/12 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-mint ring-1 ring-mint/25">
-                  <Rocket className="h-3 w-3" aria-hidden="true" />
+                <span className="rounded-full bg-mint/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-mint ring-1 ring-mint/25">
                   Viztech product
                 </span>
-                <span className="rounded-full border border-border bg-card/70 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                <span className="rounded-full border border-border bg-card px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                   {flagship.totalReleases} releases · ₱0 distribution
                 </span>
               </div>
@@ -264,7 +188,7 @@ export function BuiltByViztech() {
                   href={flagship.notesUrl}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="group inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-5 py-2 text-sm font-medium transition-colors hover:bg-accent"
+                  className="group inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2 text-sm font-medium transition-colors hover:bg-accent"
                 >
                   Download {flagship.version} — APK
                   <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -279,33 +203,155 @@ export function BuiltByViztech() {
 }
 
 /* ------------------------------------------------------------------ */
-/* E. Our approach                                                      */
+/* 4. What we do                                                       */
 /* ------------------------------------------------------------------ */
 
-export function ApproachTeaser() {
+export function WhatWeDo() {
   return (
-    <section id="process" className="scroll-mt-24 border-y border-border bg-card/30 px-5 py-20 sm:px-8 sm:py-28">
+    <section id="services" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading
+          eyebrow="What we do"
+          title="Three disciplines, one team."
+          copy="Application development, website development and UI/UX design — scoped, designed, engineered and shipped by the same hands. Starting prices are indicative; every project gets a fixed written quote."
+        />
+
+        <div className="mt-14 grid gap-6 lg:grid-cols-3">
+          {SERVICES.map((service, i) => {
+            const Icon = SERVICE_ICONS[service.icon];
+            return (
+              <Reveal key={service.slug} delay={i * 0.08}>
+                <Link
+                  href={`/services/#${service.slug}`}
+                  className="group flex h-full flex-col rounded-3xl border border-border bg-card p-7 transition-all hover:-translate-y-1 hover:border-mint/40"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/10 ring-1 ring-mint/20">
+                      <Icon className="h-5 w-5 text-mint" aria-hidden="true" />
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                      {service.eyebrow}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 text-lg font-semibold tracking-tight">{service.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    {service.whatItIs.split(".")[0]}.
+                  </p>
+                  <ul className="mt-5 space-y-1.5">
+                    {service.points.slice(0, 4).map((point) => (
+                      <li key={point} className="flex items-start gap-2 text-[13px] text-foreground/80">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint" />
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-auto flex items-center justify-between pt-6">
+                    <span className="text-sm">
+                      <span className="font-semibold text-foreground">{service.price}</span>
+                      <span className="ml-1.5 text-xs text-muted-foreground">starting</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-mint">
+                      Details
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
+                </Link>
+              </Reveal>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Inside Viztech                                                   */
+/* ------------------------------------------------------------------ */
+
+export function InsideViztech() {
+  const featured = INSIDE_ENTRIES.slice(0, 3);
+  return (
+    <section id="inside" className="scroll-mt-24 border-y border-border bg-card/40 px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           align="between"
-          eyebrow="Our approach"
-          title="Six stages,"
-          accentTitle="zero surprises."
-          copy="Every project runs the same six-stage path — clients always know where the build is, what happens next and what they get at the end of each stage."
+          eyebrow="Inside Viztech"
+          title="The work behind the claims."
+          copy="Real artifacts from the studio's development work — the release history, the deploy pipeline, the code, the terminal. Nothing staged."
         />
 
-        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid gap-6 md:grid-cols-3">
+          {featured.map((entry, i) => (
+            <Reveal key={entry.id} delay={i * 0.08}>
+              <figure className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card">
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#0b0d0f]">
+                  <img
+                    src={entry.image}
+                    alt={entry.imageAlt}
+                    width={800}
+                    height={500}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute left-4 top-4 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85">
+                    {entry.tag}
+                  </span>
+                </div>
+                <figcaption className="flex flex-1 flex-col p-6">
+                  <h3 className="text-base font-semibold tracking-tight">{entry.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{entry.detail}</p>
+                  <span className="mt-auto pt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                    {entry.caption}
+                  </span>
+                </figcaption>
+              </figure>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal delay={0.15} className="mt-10 text-center">
+          <Link
+            href="/studio/#inside"
+            className="group inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-6 text-sm font-semibold transition-colors hover:bg-accent"
+          >
+            See more of the inside
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. How we work                                                      */
+/* ------------------------------------------------------------------ */
+
+export function HowWeWork() {
+  return (
+    <section id="process" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading
+          align="between"
+          eyebrow="How we work"
+          title="Eight stages, stated plainly."
+          copy="Every project runs the same path, and every stage says what happens, what you get and what it costs. No mystery between 'yes' and launch."
+        />
+
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PROCESS_STAGES.map((stage, i) => (
-            <Reveal key={stage.step} delay={i * 0.06}>
+            <Reveal key={stage.step} delay={i * 0.05}>
               <Link
-                href={`/process/#${stage.title.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "")}`}
-                className="group flex h-full flex-col rounded-3xl border border-border bg-card/60 p-6 transition-all hover:-translate-y-1 hover:border-mint/30"
+                href={`/process/#${stageSlug(stage.title)}`}
+                className="group flex h-full flex-col rounded-3xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:border-mint/40"
               >
                 <div className="flex items-baseline gap-3">
                   <span className="font-mono text-xs text-mint">{stage.step}</span>
                   <span className="h-px flex-1 bg-border" />
                 </div>
-                <h3 className="mt-4 text-lg font-semibold tracking-tight">{stage.title}</h3>
+                <h3 className="mt-4 text-base font-semibold tracking-tight">{stage.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {stage.summary}
                 </p>
@@ -317,9 +363,9 @@ export function ApproachTeaser() {
         <Reveal delay={0.15} className="mt-10 text-center">
           <Link
             href="/process/"
-            className="group inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card/60 px-6 text-sm font-semibold transition-colors hover:bg-accent"
+            className="group inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-6 text-sm font-semibold transition-colors hover:bg-accent"
           >
-            See the full process
+            Timelines, payments and terms, in the open
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </Reveal>
@@ -329,12 +375,12 @@ export function ApproachTeaser() {
 }
 
 /* ------------------------------------------------------------------ */
-/* F. Studio introduction                                               */
+/* 7. Studio introduction                                              */
 /* ------------------------------------------------------------------ */
 
 export function StudioIntro() {
   return (
-    <section id="studio" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
+    <section id="studio" className="scroll-mt-24 border-y border-border bg-card/40 px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -344,23 +390,49 @@ export function StudioIntro() {
               accentTitle="Full stack. Shipped."
             />
             <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-              Viztech Studios is a focused, independent technology studio. No layers between
-              you and the build: the person who scopes your project designs it, engineers it,
-              ships it and stands behind it after launch.
+              Viztech Studios is a focused, independent technology studio. You talk to the
+              people writing the code — the person who scopes your build designs it,
+              engineers it, ships it and stands behind it after launch.
             </p>
+
+            {/* Founder teaser — editable in src/lib/founder.ts */}
             <Link
               href="/studio/"
-              className="group mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
+              className="group mt-7 flex items-center gap-4 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-mint/40"
             >
-              Meet the studio
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              {FOUNDER.photo ? (
+                <img
+                  src={FOUNDER.photo}
+                  alt={FOUNDER.photoAlt}
+                  className="h-12 w-12 rounded-full object-cover"
+                  width={48}
+                  height={48}
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-mint/30 bg-mint/10 font-mono text-sm font-semibold text-mint"
+                >
+                  {FOUNDER.initials}
+                </span>
+              )}
+              <span className="flex flex-col">
+                <span className="text-sm font-semibold text-foreground">
+                  {FOUNDER.name}
+                  <span className="ml-2 font-normal text-muted-foreground">{FOUNDER.role}</span>
+                </span>
+                <span className="mt-0.5 text-xs text-muted-foreground">
+                  Meet the person behind the builds
+                  <ArrowRight className="ml-1 inline h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </span>
             </Link>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
             {STUDIO_PRINCIPLES.map((principle, i) => (
               <Reveal key={principle.title} delay={i * 0.07}>
-                <div className="h-full rounded-3xl border border-border bg-card/50 p-6">
+                <div className="h-full rounded-3xl border border-border bg-card p-6">
                   <h3 className="text-base font-semibold tracking-tight">{principle.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {principle.body}
@@ -376,68 +448,14 @@ export function StudioIntro() {
 }
 
 /* ------------------------------------------------------------------ */
-/* G. Selected achievements                                            */
+/* 9. Start a project                                                  */
 /* ------------------------------------------------------------------ */
 
-export function Achievements() {
-  return (
-    <section id="achievements" className="scroll-mt-24 border-y border-border bg-card/30 px-5 py-20 sm:px-8 sm:py-28">
-      <div className="mx-auto max-w-6xl">
-        <SectionHeading
-          eyebrow="Selected achievements"
-          title="Real things,"
-          accentTitle="verifiable."
-          copy="No invented numbers: every item below links to the public artifact that proves it — releases, deployments and live products."
-        />
-
-        <div className="mt-14 space-y-4">
-          {ACHIEVEMENTS.map((item, i) => (
-            <Reveal key={item.title} delay={i * 0.06}>
-              <Link
-                href={item.href}
-                {...(item.href.startsWith("http")
-                  ? { target: "_blank", rel: "noreferrer noopener" }
-                  : {})}
-                className="group grid gap-3 rounded-3xl border border-border bg-card/50 p-6 transition-all hover:-translate-y-0.5 hover:border-mint/30 sm:grid-cols-12 sm:items-center sm:gap-6"
-              >
-                <span className="font-mono text-sm text-mint sm:col-span-1">{item.year}</span>
-                <div className="sm:col-span-7">
-                  <h3 className="text-lg font-semibold tracking-tight">{item.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {item.detail}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-2 justify-self-start font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition-colors group-hover:text-mint sm:col-span-4 sm:justify-self-end">
-                  {item.href.startsWith("http") ? "View the proof" : "See the work"}
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </span>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* I. Project inquiry CTA                                               */
-/* ------------------------------------------------------------------ */
-
-export function CtaBand() {
+export function StartAProject() {
   return (
     <section id="contact" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
       <Reveal className="mx-auto max-w-6xl">
-        <div className="relative overflow-hidden rounded-[32px] border border-mint/25 bg-gradient-to-br from-mint/12 via-card to-lime/10 px-6 py-12 shadow-[0_30px_80px_-40px_rgba(16,185,129,0.45)] sm:px-10 sm:py-16">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-mint/30 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-32 left-10 h-72 w-72 rounded-full bg-lime/25 blur-3xl"
-          />
-
+        <div className="relative overflow-hidden rounded-[32px] border border-border bg-card px-6 py-12 sm:px-10 sm:py-16">
           <div className="relative mx-auto max-w-3xl text-center">
             <p className="inline-flex items-center gap-2 rounded-full border border-mint/30 bg-mint/10 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.24em] text-mint">
               Start a project
@@ -461,7 +479,7 @@ export function CtaBand() {
               </Link>
               <Link
                 href="/contact/"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-card/60 px-6 text-sm font-semibold backdrop-blur transition-colors hover:bg-accent"
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-card px-6 text-sm font-semibold transition-colors hover:bg-accent"
               >
                 Other ways to reach us
               </Link>
@@ -475,5 +493,3 @@ export function CtaBand() {
     </section>
   );
 }
-
-/* Browser preview used on the homepage journal section anchors */

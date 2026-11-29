@@ -31,6 +31,44 @@ export const JOURNAL_CATEGORIES = [
 
 export const POSTS: JournalPost[] = [
   {
+    slug: "viztech-studios-3-1",
+    title: "Website 3.1: a quieter design, a clearer voice",
+    date: "2026-11-29",
+    category: "Studio News",
+    excerpt:
+      "A refinement of the studio site rather than a redesign: a black, silver and neon-green identity, a founder introduction, a look inside the actual development work, case studies rewritten as documentation, and a leaner repository.",
+    cover: "/screenshots/site-3-1-home.jpg",
+    coverAlt: "The Viztech Studios 3.1 homepage: We build digital products with purpose, beside a real Aiserie Tracks screenshot",
+    minutes: 4,
+    sections: [
+      {
+        paragraphs: [
+          "Version 3.0 of this site added pages. Version 3.1 is about tone. Two questions drove the revision: does this sound like a person wrote it, and does every claim on it point at something real?",
+        ],
+      },
+      {
+        heading: "The identity, settled",
+        paragraphs: [
+          "The palette is now the brand it was always reaching for: black, metallic silver, white, and one neon green — flat surfaces, hairline borders, no gradients doing the work of composition. The marquee, the floating glass chips and the glow orbs are gone. The hero now shows an actual screenshot of Aiserie Tracks instead of a decorative mockup: if the point of the site is that we build real things, the first screen should be one.",
+          "The logo mark was flattened to a single green tile — same V, same vertex node, less shine.",
+        ],
+      },
+      {
+        heading: "The people and the work",
+        paragraphs: [
+          "There is now a founder introduction on the studio page — editable data, no invented biography, and a clearly labelled placeholder where a photograph will go. And a new section, Inside Viztech, shows the development work behind the claims: the release history, the deploy pipeline, the code of the inquiry wizard, a real build in a terminal, and the mobile passes every layout gets before shipping.",
+          "Case studies were rewritten as development documentation: introduction, objective, challenge, approach, design and development, features, technical implementation, final result, screenshots, live link. Same information as before — less essay, more record. Aiserie Tracks' study now traces the improvements across its actual releases, from the v4.0.0 crash fix to the v4.5.0 tab-rail repair.",
+        ],
+      },
+      {
+        heading: "A leaner repository",
+        paragraphs: [
+          "The studio's repository also got the same treatment: 55 unused dependencies removed, scaffold files and template components deleted, and the project re-documented as what it is — a small, focused Next.js site with a release-sync script that pulls product versions straight from GitHub at every build. Fewer moving parts, same functionality, one workflow that still deploys itself on every push.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "viztech-studios-3-0",
     title: "Website 3.0: the digital studio experience",
     date: "2026-11-29",

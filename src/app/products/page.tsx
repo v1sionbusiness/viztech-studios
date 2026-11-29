@@ -49,7 +49,7 @@ export default function ProductsPage() {
 
         {/* Version status strip — API-verified */}
         <Reveal className="mx-auto mt-10 max-w-6xl">
-          <div className="flex flex-col gap-4 rounded-3xl border border-mint/25 bg-gradient-to-r from-mint/10 via-card to-lime/8 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div className="flex flex-col gap-4 rounded-3xl border border-mint/25 bg-mint/5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
@@ -184,7 +184,7 @@ export default function ProductsPage() {
 
             {/* Download & access */}
             <Reveal className="mt-16">
-              <div className="rounded-3xl border border-mint/25 bg-gradient-to-br from-mint/10 via-card to-lime/8 p-7 sm:p-9">
+              <div className="rounded-3xl border border-mint/25 bg-mint/5 p-7 sm:p-9">
                 <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-mint">
                   Download &amp; access
                 </p>

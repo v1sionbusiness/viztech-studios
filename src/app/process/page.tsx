@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { Footer } from "@/components/site/footer";
 import { Navbar } from "@/components/site/navbar";
@@ -6,13 +7,13 @@ import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/site/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
 import { ProcessCta, ProcessExplorer } from "@/components/site/process-explorer";
-import { PROCESS_STAGES } from "@/lib/process-stages";
+import { PROCESS_STAGES, TRANSPARENCY } from "@/lib/process-stages";
 import { PRICING_FAQS } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "Process — Viztech Studios",
   description:
-    "How a Viztech Studios project runs: discovery, planning & design, development, testing & refinement, launch, and support & maintenance — what happens and what you get at every stage.",
+    "How a Viztech Studios project runs: initial discussion, requirements gathering, scope and quotation, design and approval, development, testing, delivery and post-launch support — with timelines, payments and ownership stated in the open.",
   alternates: { canonical: "/process/" },
   openGraph: {
     title: "Process — Viztech Studios",
@@ -30,9 +31,9 @@ export default function ProcessPage() {
       <main className="flex-1 px-5 pb-20 pt-28 sm:px-8 sm:pt-32">
         <PageHero
           eyebrow="Process"
-          title="Six stages,"
-          accentTitle="zero surprises."
-          lede="Every Viztech project runs the same six-stage path. You always know where the build is, what happens next, and what lands in your hands at the end of each stage. Explore each stage below."
+          title="Eight stages," 
+          accentTitle="stated plainly."
+          lede="How a Viztech project actually runs, from first message to post-launch support — what happens at every stage, what you get, and what it costs. Explore each stage below."
         />
 
         {/* Interactive explorer */}
@@ -46,7 +47,7 @@ export default function ProcessPage() {
             eyebrow="The whole path, in writing"
             title="What clients"
             accentTitle="can expect."
-            copy="The same six stages in prose — because agreements should be readable, not just clickable."
+            copy="The same eight stages in prose — because agreements should be readable, not just clickable."
           />
           <div className="mt-12 space-y-8">
             {PROCESS_STAGES.map((stage, i) => (
@@ -101,6 +102,36 @@ export default function ProcessPage() {
               </Reveal>
             ))}
           </div>
+        </div>
+
+        {/* The transparency block */}
+        <div className="mx-auto mt-24 max-w-6xl">
+          <SectionHeading
+            eyebrow="The terms, in the open"
+            title="Timelines, payments"
+            accentTitle="and ownership."
+            copy="The business terms of every engagement, written down instead of discovered. Nothing here is a promise the studio doesn't currently keep."
+          />
+          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {TRANSPARENCY.map((item, i) => (
+              <Reveal key={item.title} delay={i * 0.05}>
+                <div className="h-full rounded-3xl border border-border bg-card p-6">
+                  <h3 className="text-base font-semibold tracking-tight">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal delay={0.15} className="mt-6">
+            <p className="rounded-2xl border border-border bg-card/60 p-5 text-xs leading-relaxed text-muted-foreground">
+              The full terms live on the{" "}
+              <Link href="/terms/" className="text-foreground underline-offset-2 hover:underline">
+                terms page
+              </Link>
+              . The client portal described there is planned, not live — project updates arrive by
+              email and milestone demos until it ships.
+            </p>
+          </Reveal>
         </div>
 
         {/* Stage-adjacent FAQ */}

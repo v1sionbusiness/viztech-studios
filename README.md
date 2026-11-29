@@ -1,19 +1,41 @@
-# Viztech Studios — Studio Site
+# Viztech Studios — Studio Website
 
-The public website for **Viztech Studios**: a small studio building Android APKs, websites and interface systems.
+The public website and platform for **Viztech Studios**, an independent technology and digital product studio: application development, website development, UI/UX design and digital experiences — for its own products and for clients.
 
-Featured work on the site:
+**Live site:** [viztechstudios.online](https://viztechstudios.online/)
 
-- **Aiserie Tracks** — personal finance app (Android APK, iOS PWA, Web): [github.com/ViztechStudios/aiserie-tracks](https://github.com/ViztechStudios/aiserie-tracks)
-- **Aiserie Tracks — Site** — the app's marketing site: [github.com/v1sionbusiness/aiserie-tracks-site](https://github.com/v1sionbusiness/aiserie-tracks-site)
-- **Indulge Playas Club** — Manila streetwear storefront: [indulgeplayasclub.onrender.com](https://indulgeplayasclub.onrender.com/)
+## Featured on the site
+
+- **Aiserie Tracks** — a personal finance app (Android APK, iOS PWA, web), built and maintained by the studio: [github.com/ViztechStudios/aiserie-tracks](https://github.com/ViztechStudios/aiserie-tracks)
+- **Aiserie Tracks — Website** — the app's official product site: [v1sionbusiness.github.io/aiserie-tracks-site](https://v1sionbusiness.github.io/aiserie-tracks-site/)
+- **Indulge Playas Club** — a streetwear e-commerce storefront: [indulgeplayasclub.onrender.com](https://indulgeplayasclub.onrender.com/)
 
 ## Stack
 
-- Next.js 16 (App Router) + TypeScript
+- [Next.js 16](https://nextjs.org/) (App Router) + TypeScript — static export for GitHub Pages
 - Tailwind CSS 4
 - Framer Motion (scroll reveals)
 - Lucide icons
+- One build-time script (`scripts/fetch-releases.mjs`) that pulls verified product release data from the GitHub Releases API
+
+## Structure
+
+```
+src/
+  app/            # routes — one directory per page
+  components/
+    site/         # studio site components
+    ui/           # shared primitives
+  lib/            # content and data (projects, services, journal, process…)
+  content/        # generated release snapshot (build input)
+scripts/
+  fetch-releases.mjs  # release-sync script, runs before every build
+public/
+  screenshots/   # real product captures used across the site
+```
+
+Content lives in `src/lib/*.ts` — editing a service, a case study, a journal
+entry or the founder profile is a data edit, not a redesign.
 
 ## Run locally
 
@@ -23,46 +45,26 @@ bun run dev
 # http://localhost:3000
 ```
 
-Or with npm / pnpm / yarn — any package manager works:
+## Build & deploy
+
+The site deploys itself: every push to `main` triggers the
+[GitHub Actions workflow](.github/workflows/deploy-pages.yml), which:
+
+1. Runs the release-sync script (product versions are never hardcoded — they are
+   fetched from the GitHub Releases API at build time),
+2. Produces the static export into `out/`,
+3. Deploys it to GitHub Pages behind the custom domain `viztechstudios.online`.
+
+A secondary Cloudflare Workers deploy target (OpenNext) is configured in
+`wrangler.jsonc` / `open-next.config.ts` for preview use:
 
 ```bash
-npm install
-npm run dev
+bun run build      # standalone build + OpenNext bundle
+bun run deploy     # deploy the worker
 ```
 
-## Deploy
+## License & attribution
 
-The site is a single page with no database or server dependencies, so it deploys anywhere:
-
-- **Vercel** — `npx vercel` (zero config)
-- **Render** — Web Service, build `npm run build`, start `npm run start`
-- **Docker** — add a standard Node image, `npm ci && npm run build`
-
-## Project structure
-
-```
-src/
-├── app/
-│   ├── layout.tsx          # fonts, metadata, theme provider
-│   ├── page.tsx            # one-page site composition
-│   └── globals.css         # Tailwind + Viztech brand palette (light/dark)
-├── components/site/
-│   ├── navbar.tsx          # sticky nav + mobile menu
-│   ├── hero.tsx            # hero with app preview mock
-│   ├── services.tsx        # APK development, websites, UI design
-│   ├── work.tsx            # selected work with UI mockups
-│   ├── process.tsx         # 4-step process
-│   ├── studio.tsx          # studio principles + stack
-│   ├── contact.tsx         # CTA panel
-│   ├── footer.tsx
-│   ├── logo.tsx            # Viztech monogram
-│   └── reveal.tsx          # scroll-reveal wrapper (Framer Motion)
-└── lib/
-    └── site.ts             # all copy, links and content data
-```
-
-Edit `src/lib/site.ts` to change services, projects, stats or links without touching components.
-
-## License
-
-MIT
+Site content and brand assets: © Viztech Studios. The open-source software this
+site is built on (Next.js, React, Tailwind CSS, Framer Motion, Lucide) remains
+under its respective licenses.

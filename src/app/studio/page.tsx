@@ -8,11 +8,10 @@ import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/site/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
 import { EmailActions } from "@/components/site/email-actions";
+import { FOUNDER } from "@/lib/founder";
+import { INSIDE_ENTRIES } from "@/lib/inside";
 import { PROJECTS } from "@/lib/projects";
 import {
-  ACHIEVEMENTS,
-  STUDIO,
-  STUDIO_PRINCIPLES,
   STUDIO_STATS,
   TESTIMONIALS_NOTE,
 } from "@/lib/site";
@@ -20,56 +19,16 @@ import {
 export const metadata: Metadata = {
   title: "Studio — Viztech Studios",
   description:
-    "Who Viztech Studios is: an independent technology and digital product studio — its vision, philosophy, design and development principles, and what makes it different. No invented history, no fabricated headcount.",
+    "Who is behind Viztech Studios: the founder, why the studio was established, how it solves problems, its perspective on technology and design — and a look inside the actual development work.",
   alternates: { canonical: "/studio/" },
   openGraph: {
     title: "Studio — Viztech Studios",
     description:
-      "An independent technology and digital product studio: vision, philosophy, principles and values.",
+      "An independent technology and digital product studio: the founder, the philosophy, and the work behind the claims.",
     url: "/studio/",
     images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Viztech Studios — the studio" }],
   },
 };
-
-const VISION = {
-  vision:
-    "A studio where serious software ships without a serious price tag — where individuals, labels and small businesses get the same engineering discipline a large company pays agency rates for: real process, real testing, real ownership.",
-  mission:
-    "Design, build, launch and maintain digital products that work in the real world — for our own ventures and for clients — and hand over everything we make with nothing held hostage.",
-};
-
-const DESIGN_PRINCIPLES = [
-  "Content first — layout serves the message, never decorates it",
-  "Systems over screens: tokens, components and states, so change stays cheap",
-  "Dark mode and accessibility are defaults, not add-ons",
-  "Motion only where it helps understanding — calm, brief, purposeful",
-];
-
-const DEV_PRINCIPLES = [
-  "Typed code throughout; the compiler catches what review might miss",
-  "Automated tests on logic that touches money, data or correctness",
-  "A build pipeline from week one — releases are routine, not events",
-  "Free, boring infrastructure by default; paid only when it earns its place",
-];
-
-const VALUES = [
-  {
-    title: "Honesty over polish",
-    body: "We don't publish numbers we can't prove, testimonials that don't exist, or roadmaps dressed as features. When something isn't live, we say so.",
-  },
-  {
-    title: "Ownership",
-    body: "On final payment, the repository, the design files and the pipelines are yours. No lock-in, no hostage repos, no monthly ransom.",
-  },
-  {
-    title: "Privacy as craft",
-    body: "On-device storage by default, no trackers, no data hoarding. Our own product runs the same way we build for clients.",
-  },
-  {
-    title: "Small on purpose",
-    body: "Small means the person scoping your build is the person writing it. We grow only when quality survives the growth.",
-  },
-];
 
 export default function StudioPage() {
   return (
@@ -80,12 +39,12 @@ export default function StudioPage() {
           eyebrow="The studio"
           title="Small studio."
           accentTitle="Full stack. Shipped."
-          lede={STUDIO.intro}
+          lede="Viztech Studios is an independent technology and digital product studio: applications, websites, UI/UX design and digital experiences — for its own products and for clients. One team owns the whole stack, from product thinking to post-launch support."
         />
 
         {/* Verifiable numbers */}
         <Reveal className="mx-auto mt-12 max-w-6xl">
-          <dl className="grid gap-4 rounded-3xl border border-border bg-card/50 p-7 sm:grid-cols-4 sm:p-8">
+          <dl className="grid gap-4 rounded-3xl border border-border bg-card p-7 sm:grid-cols-4 sm:p-8">
             {STUDIO_STATS.map((stat) => (
               <div key={stat.label}>
                 <dd className="text-3xl font-semibold tracking-tight text-mint">{stat.value}</dd>
@@ -97,91 +56,116 @@ export default function StudioPage() {
           </dl>
         </Reveal>
 
-        {/* Vision & mission */}
+        {/* Founder introduction — edit in src/lib/founder.ts */}
         <div className="mx-auto mt-20 max-w-6xl">
           <SectionHeading
-            eyebrow="Vision & mission"
-            title="Why the studio"
-            accentTitle="exists."
+            eyebrow="The people behind Viztech"
+            title="One founder,"
+            accentTitle="one build line."
           />
-          <div className="mt-10 grid gap-6 lg:grid-cols-2">
-            <Reveal>
-              <div className="h-full rounded-3xl border border-border bg-card/50 p-7 sm:p-8">
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-mint">Vision</p>
-                <p className="mt-4 text-[15px] leading-relaxed text-foreground/85">
-                  {VISION.vision}
-                </p>
-              </div>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <div className="h-full rounded-3xl border border-border bg-card/50 p-7 sm:p-8">
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-mint">
-                  Mission
-                </p>
-                <p className="mt-4 text-[15px] leading-relaxed text-foreground/85">
-                  {VISION.mission}
-                </p>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-
-        {/* Philosophy */}
-        <div className="mx-auto mt-20 max-w-6xl">
-          <SectionHeading
-            eyebrow="Philosophy"
-            title="How we think"
-            accentTitle="about the work."
-            copy="Four working principles, in use on every project that leaves the studio."
-          />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            {STUDIO_PRINCIPLES.map((principle, i) => (
-              <Reveal key={principle.title} delay={i * 0.06}>
-                <div className="h-full rounded-3xl border border-border bg-card/50 p-7">
-                  <h3 className="text-base font-semibold tracking-tight">{principle.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {principle.body}
-                  </p>
+          <Reveal className="mt-10">
+            <div className="grid gap-8 rounded-3xl border border-border bg-card p-7 sm:p-10 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                {FOUNDER.photo ? (
+                  <figure>
+                    <img
+                      src={FOUNDER.photo}
+                      alt={FOUNDER.photoAlt}
+                      className="aspect-[4/5] w-full max-w-[280px] rounded-3xl border border-border object-cover"
+                      width={280}
+                      height={350}
+                    />
+                  </figure>
+                ) : (
+                  <figure className="max-w-[280px]">
+                    <div className="flex aspect-[4/5] w-full flex-col items-center justify-center rounded-3xl border border-dashed border-mint/35 bg-mint/5">
+                      <span
+                        aria-hidden="true"
+                        className="flex h-20 w-20 items-center justify-center rounded-2xl bg-mint/10 font-mono text-2xl font-semibold text-mint ring-1 ring-mint/25"
+                      >
+                        {FOUNDER.initials}
+                      </span>
+                    </div>
+                    <figcaption className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                      Placeholder — founder photo to come
+                    </figcaption>
+                  </figure>
+                )}
+                <p className="mt-5 text-lg font-semibold tracking-tight">{FOUNDER.name}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{FOUNDER.role}</p>
+                <div className="mt-5">
+                  <EmailActions size="sm" subject="Hello Viztech Studios" />
                 </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-
-        {/* Approach to technology */}
-        <div className="mx-auto mt-20 max-w-6xl">
-          <SectionHeading
-            eyebrow="Approach to technology"
-            title="Boring infrastructure,"
-            accentTitle="bold products."
-            copy="The stack is chosen for the project, not for the résumé — but a strong default runs underneath: TypeScript everywhere, React where it earns its keep, and free, proven infrastructure by default."
-          />
-          <div className="mt-10 grid gap-6 lg:grid-cols-2">
-            <Reveal>
-              <div className="h-full rounded-3xl border border-border bg-card/50 p-7 sm:p-8">
+              </div>
+              <div className="lg:col-span-8">
                 <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-mint">
-                  Design principles
+                  In the founder's words
+                </p>
+                <div className="mt-4 space-y-4">
+                  {FOUNDER.bio.map((p) => (
+                    <p key={p.slice(0, 32)} className="text-[15px] leading-relaxed text-foreground/85">
+                      {p}
+                    </p>
+                  ))}
+                </div>
+
+                <div className="mt-8 grid gap-6 sm:grid-cols-2">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mint">
+                      Why Viztech was established
+                    </p>
+                    <ul className="mt-3 space-y-3">
+                      {FOUNDER.why.map((p) => (
+                        <li key={p.slice(0, 32)} className="text-sm leading-relaxed text-muted-foreground">
+                          {p}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mint">
+                      What the studio wants to build
+                    </p>
+                    <ul className="mt-3 space-y-3">
+                      {FOUNDER.wantsToBuild.map((p) => (
+                        <li key={p.slice(0, 32)} className="text-sm leading-relaxed text-muted-foreground">
+                          {p}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Approach to problems + perspective */}
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <Reveal>
+              <div className="h-full rounded-3xl border border-border bg-card p-7 sm:p-8">
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-mint">
+                  How problems get solved
                 </p>
                 <ul className="mt-4 space-y-3">
-                  {DESIGN_PRINCIPLES.map((item) => (
-                    <li key={item} className="flex gap-3 text-sm leading-relaxed text-foreground/85">
+                  {FOUNDER.approach.map((p) => (
+                    <li key={p.slice(0, 32)} className="flex gap-3 text-sm leading-relaxed text-foreground/85">
                       <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-mint" />
-                      {item}
+                      {p}
                     </li>
                   ))}
                 </ul>
               </div>
             </Reveal>
             <Reveal delay={0.08}>
-              <div className="h-full rounded-3xl border border-border bg-card/50 p-7 sm:p-8">
+              <div className="h-full rounded-3xl border border-border bg-card p-7 sm:p-8">
                 <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-mint">
-                  Development principles
+                  A perspective on technology &amp; design
                 </p>
                 <ul className="mt-4 space-y-3">
-                  {DEV_PRINCIPLES.map((item) => (
-                    <li key={item} className="flex gap-3 text-sm leading-relaxed text-foreground/85">
+                  {FOUNDER.perspective.map((p) => (
+                    <li key={p.slice(0, 32)} className="flex gap-3 text-sm leading-relaxed text-foreground/85">
                       <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-mint" />
-                      {item}
+                      {p}
                     </li>
                   ))}
                 </ul>
@@ -190,73 +174,59 @@ export default function StudioPage() {
           </div>
         </div>
 
-        {/* Values */}
-        <div className="mx-auto mt-20 max-w-6xl">
-          <SectionHeading eyebrow="Studio values" title="What we hold" accentTitle="the line on." />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {VALUES.map((value, i) => (
-              <Reveal key={value.title} delay={i * 0.06}>
-                <div className="h-full rounded-3xl border border-border bg-card/50 p-6">
-                  <h3 className="text-base font-semibold tracking-tight">{value.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {value.body}
-                  </p>
-                </div>
+        {/* INSIDE VIZTECH */}
+        <div className="mx-auto mt-24 max-w-6xl" id="inside">
+          <SectionHeading
+            eyebrow="Inside Viztech"
+            title="The work behind"
+            accentTitle="the claims."
+            copy="Real artifacts from the studio's development work: the release history, the deploy pipeline, the code, the terminal, the mobile passes. Nothing staged — every image is a genuine capture."
+          />
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {INSIDE_ENTRIES.map((entry, i) => (
+              <Reveal key={entry.id} delay={i * 0.06}>
+                <figure className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[#0b0d0f]">
+                    <img
+                      src={entry.image}
+                      alt={entry.imageAlt}
+                      width={800}
+                      height={500}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                    <span className="absolute left-4 top-4 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85">
+                      {entry.tag}
+                    </span>
+                  </div>
+                  <figcaption className="flex flex-1 flex-col p-6">
+                    <h3 className="text-base font-semibold tracking-tight">{entry.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{entry.detail}</p>
+                    <span className="mt-auto pt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                      {entry.caption}
+                    </span>
+                  </figcaption>
+                </figure>
               </Reveal>
             ))}
           </div>
+          <Reveal delay={0.15} className="mt-6">
+            <p className="rounded-2xl border border-border bg-card/60 p-5 text-xs leading-relaxed text-muted-foreground">
+              This section is built to grow: every behind-the-scenes update — a new workspace
+              capture, an interface iteration, a release preparation — is one entry in the
+              studio&apos;s content file, added the day it happens.
+            </p>
+          </Reveal>
         </div>
 
-        {/* What makes Viztech different */}
-        <div className="mx-auto mt-20 max-w-6xl">
-          <SectionHeading
-            eyebrow="What makes Viztech different"
-            title="Products, not"
-            accentTitle="promises."
-            copy="Most studios sell hours. Viztech ships products it uses itself — and offers clients the same discipline that runs them."
-          />
-          <div className="mt-10 space-y-4">
-            <Reveal>
-              <div className="rounded-3xl border border-border bg-card/50 p-6 sm:p-7">
-                <p className="text-sm leading-relaxed text-foreground/85">
-                  <span className="font-semibold">We run our own products in production.</span>{" "}
-                  Aiserie Tracks is not a portfolio piece — it is a live product with{" "}
-                  {STUDIO_STATS[0].value} public releases, real users on real devices, and a
-                  release cadence measured in days. Clients get the same pipeline, not a
-                  demonstration of it.
-                </p>
-              </div>
-            </Reveal>
-            <Reveal delay={0.06}>
-              <div className="rounded-3xl border border-border bg-card/50 p-6 sm:p-7">
-                <p className="text-sm leading-relaxed text-foreground/85">
-                  <span className="font-semibold">Zero-cost infrastructure is a craft.</span>{" "}
-                  This site, the product site and every release of the app run on free
-                  infrastructure by design. We pass that engineering on: hosting that costs ₱0
-                  unless something better justifies paying for it.
-                </p>
-              </div>
-            </Reveal>
-            <Reveal delay={0.12}>
-              <div className="rounded-3xl border border-border bg-card/50 p-6 sm:p-7">
-                <p className="text-sm leading-relaxed text-foreground/85">
-                  <span className="font-semibold">The honesty policy.</span> No invented
-                  testimonials, no fake client logos, no padded roadmaps. Everything this studio
-                  claims is linkable — which is why this page shows you the artifacts instead of
-                  adjectives.
-                </p>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-
-        {/* Credibility: live work + achievements */}
-        <div className="mx-auto mt-20 max-w-6xl">
+        {/* Credibility: live work */}
+        <div className="mx-auto mt-24 max-w-6xl">
           <SectionHeading
             eyebrow="Credibility"
             title="Everything here"
             accentTitle="is checkable."
-            copy="Live projects, verifiable achievements, honest delivery terms — the three things a serious client actually needs."
+            copy="Live projects, verifiable numbers, honest delivery terms — and an honest empty space where client feedback will appear once it's real."
           />
           <div className="mt-10 grid gap-4 lg:grid-cols-3">
             {PROJECTS.map((project, i) => (
@@ -265,7 +235,7 @@ export default function StudioPage() {
                   href={project.links[0].href}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="group flex h-full flex-col rounded-3xl border border-border bg-card/50 p-6 transition-all hover:-translate-y-1 hover:border-mint/30"
+                  className="group flex h-full flex-col rounded-3xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:border-mint/40"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
@@ -290,42 +260,8 @@ export default function StudioPage() {
           </div>
 
           <Reveal delay={0.15} className="mt-6">
-            <div className="grid gap-4 rounded-3xl border border-border bg-card/30 p-6 sm:grid-cols-2 sm:p-7">
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-mint">
-                  Delivery expectations
-                </p>
-                <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted-foreground">
-                  <li>· A fixed, written quote before work starts — the number you pay</li>
-                  <li>· 50% to start, 50% on delivery; milestones on longer builds</li>
-                  <li>· Milestones demoed on real devices, not reported in slides</li>
-                  <li>· 30 days of free fixes after delivery, on every project</li>
-                </ul>
-              </div>
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-mint">
-                  Ownership & support
-                </p>
-                <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted-foreground">
-                  <li>· Code, designs and pipelines transfer to you on final payment</li>
-                  <li>· Support and maintenance available by retainer or per request</li>
-                  <li>· Clients keep every account and credential — set up in your name</li>
-                  <li>· See the full terms on the{" "}
-                    <Link href="/terms/" className="text-foreground underline-offset-2 hover:underline">
-                      terms page
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Honest testimonials empty state */}
-          <Reveal delay={0.2} className="mt-6">
-            <div className="rounded-3xl border border-dashed border-border bg-card/30 p-6 sm:p-7">
-              <h3 className="text-base font-semibold tracking-tight">
-                {TESTIMONIALS_NOTE.heading}
-              </h3>
+            <div className="rounded-3xl border border-dashed border-border bg-card/60 p-6 sm:p-7">
+              <h3 className="text-base font-semibold tracking-tight">{TESTIMONIALS_NOTE.heading}</h3>
               <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
                 {TESTIMONIALS_NOTE.body}
               </p>
@@ -335,7 +271,7 @@ export default function StudioPage() {
 
         {/* CTA */}
         <Reveal className="mx-auto mt-20 max-w-6xl">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-mint/25 bg-gradient-to-br from-mint/10 via-card to-lime/8 p-7 sm:flex-row sm:items-center sm:p-9">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-mint/25 bg-mint/5 p-7 sm:flex-row sm:items-center sm:p-9">
             <div>
               <h2 className="text-2xl font-semibold tracking-tight">
                 Work with the people who ship.

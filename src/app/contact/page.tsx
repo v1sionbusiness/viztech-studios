@@ -156,7 +156,7 @@ export default function ContactPage() {
 
         {/* Final CTA */}
         <Reveal className="mx-auto mt-20 max-w-6xl">
-          <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-mint/25 bg-gradient-to-br from-mint/10 via-card to-lime/8 p-7 sm:flex-row sm:items-center sm:p-9">
+          <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-mint/25 bg-mint/5 p-7 sm:flex-row sm:items-center sm:p-9">
             <div>
               <h2 className="text-2xl font-semibold tracking-tight">Ready when you are.</h2>
               <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">

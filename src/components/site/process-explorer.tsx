@@ -30,7 +30,7 @@ export function ProcessExplorer() {
   return (
     <div>
       {/* Stage rail */}
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-6" role="tablist" aria-label="Process stages">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8" role="tablist" aria-label="Process stages">
         {PROCESS_STAGES.map((s, i) => {
           const selected = i === active;
           return (
@@ -163,7 +163,7 @@ export function ProcessExplorer() {
 
 export function ProcessCta() {
   return (
-    <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-mint/25 bg-gradient-to-br from-mint/10 via-card to-lime/8 p-7 sm:flex-row sm:items-center sm:p-8">
+    <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-mint/25 bg-mint/5 p-7 sm:flex-row sm:items-center sm:p-8">
       <div>
         <h3 className="text-xl font-semibold tracking-tight">
           Ready to start at stage 01?

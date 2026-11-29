@@ -122,70 +122,69 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Viztech Studios brand palette — overrides the neutral scaffold     */
+/* Viztech Studios brand palette — black · metallic silver · white      */
+/* · neon green. Flat surfaces, hairline borders, one green accent.     */
 /* ------------------------------------------------------------------ */
 
 :root {
-  --background: #f4f6f1;
-  --foreground: #0a1511;
+  --background: #f6f7f8;
+  --foreground: #0b0d0f;
   --card: #ffffff;
-  --card-foreground: #0a1511;
+  --card-foreground: #0b0d0f;
   --popover: #ffffff;
-  --popover-foreground: #0a1511;
-  --primary: #0d3a2a;
-  --primary-foreground: #f3fbf5;
-  --secondary: #e6ede5;
-  --secondary-foreground: #12241c;
-  --muted: #e8eee6;
-  --muted-foreground: #586b60;
-  --accent: #d9ecdd;
-  --accent-foreground: #0a1511;
-  --destructive: #c2410c;
-  --border: rgba(10, 21, 17, 0.1);
-  --input: rgba(10, 21, 17, 0.14);
-  --ring: #0d3a2a;
-  --chart-1: #0f766e;
-  --chart-2: #65a30d;
-  --chart-3: #ea580c;
-  --chart-4: #a16207;
+  --popover-foreground: #0b0d0f;
+  --primary: #0b0d0f;
+  --primary-foreground: #f4f6f8;
+  --secondary: #e9ecee;
+  --secondary-foreground: #10171c;
+  --muted: #eaedef;
+  --muted-foreground: #5d666f;
+  --accent: #e4e9ec;
+  --accent-foreground: #0b0d0f;
+  --destructive: #b42318;
+  --border: rgba(11, 13, 15, 0.12);
+  --input: rgba(11, 13, 15, 0.16);
+  --ring: #0e7c46;
+  --chart-1: #0e7c46;
+  --chart-2: #475569;
+  --chart-3: #b45309;
+  --chart-4: #64748b;
   --chart-5: #334155;
-  --mint: #16a34a;
-  --lime: #84cc16;
-  --glow: rgba(22, 163, 74, 0.18);
+  --mint: #0e9f56;
+  --glow: rgba(14, 159, 86, 0.1);
 }
 
 .dark {
-  --background: #060a08;
-  --foreground: #e8f1ea;
-  --card: #0a120e;
-  --card-foreground: #e8f1ea;
-  --popover: #0a120e;
-  --popover-foreground: #e8f1ea;
-  --primary: #a7f3d0;
-  --primary-foreground: #052e1b;
-  --secondary: #101c16;
-  --secondary-foreground: #d6e6da;
-  --muted: #101c16;
-  --muted-foreground: #93ab9d;
-  --accent: #14251c;
-  --accent-foreground: #e8f1ea;
+  --background: #050607;
+  --foreground: #eef1f4;
+  --card: #0c0e10;
+  --card-foreground: #eef1f4;
+  --popover: #0c0e10;
+  --popover-foreground: #eef1f4;
+  --primary: #dfe4e8;
+  --primary-foreground: #0b0d0f;
+  --secondary: #14171a;
+  --secondary-foreground: #dfe4e8;
+  --muted: #131518;
+  --muted-foreground: #97a1ab;
+  --accent: #171b1f;
+  --accent-foreground: #eef1f4;
   --destructive: #f87171;
-  --border: rgba(232, 241, 234, 0.1);
-  --input: rgba(232, 241, 234, 0.14);
+  --border: rgba(238, 241, 244, 0.1);
+  --input: rgba(238, 241, 244, 0.14);
   --ring: #4ade80;
-  --chart-1: #2dd4bf;
-  --chart-2: #a3e635;
+  --chart-1: #4ade80;
+  --chart-2: #94a3b8;
   --chart-3: #fb7185;
   --chart-4: #fbbf24;
-  --chart-5: #94a3b8;
+  --chart-5: #64748b;
   --mint: #4ade80;
-  --lime: #bef264;
-  --glow: rgba(74, 222, 128, 0.14);
+  --glow: rgba(74, 222, 128, 0.1);
 }
 
 @theme inline {
   --color-mint: var(--mint);
-  --color-lime: var(--lime);
+  --color-silver: var(--muted-foreground);
   --font-display: var(--font-instrument-serif);
 }
 
@@ -211,11 +210,9 @@ html {
   background: color-mix(in srgb, var(--mint) 35%, transparent);
 }
 
-/* Utility surfaces */
+/* Utility surfaces — flat, hairline, no glass */
 .surface {
-  background: color-mix(in srgb, var(--card) 72%, transparent);
-  backdrop-filter: blur(18px) saturate(1.15);
-  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  background: var(--card);
   border: 1px solid var(--border);
 }
 
@@ -230,34 +227,13 @@ html {
 
 .grid-fade {
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--foreground) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 8%, transparent) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px);
   background-size: 72px 72px;
   mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 78%);
   -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 78%);
 }
 
-.text-glow {
-  text-shadow: 0 0 40px color-mix(in srgb, var(--mint) 35%, transparent);
-}
-
-.glass {
-  background: color-mix(in srgb, var(--card) 55%, transparent);
-  border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-}
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-.marquee-track {
-  animation: marquee 32s linear infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; }
   html { scroll-behavior: auto; }
 }

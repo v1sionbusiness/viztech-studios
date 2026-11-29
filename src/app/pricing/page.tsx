@@ -58,7 +58,7 @@ export default function PricingPage() {
                 <article
                   className={
                     tier.featured
-                      ? "relative flex h-full flex-col rounded-3xl border border-mint/35 bg-gradient-to-b from-mint/10 via-card to-card p-7 shadow-[0_30px_70px_-40px_rgba(16,185,129,0.5)]"
+                      ? "relative flex h-full flex-col rounded-3xl border border-mint/35 bg-mint/5 p-7 shadow-[0_30px_70px_-40px_rgba(16,185,129,0.5)]"
                       : "relative flex h-full flex-col rounded-3xl border border-border bg-card/50 p-7"
                   }
                 >
@@ -179,7 +179,7 @@ export default function PricingPage() {
 
         {/* Custom quotation */}
         <Reveal className="mx-auto mt-20 max-w-6xl">
-          <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-mint/25 bg-gradient-to-br from-mint/10 via-card to-lime/8 p-7 sm:flex-row sm:items-center sm:p-9">
+          <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-mint/25 bg-mint/5 p-7 sm:flex-row sm:items-center sm:p-9">
             <div>
               <h2 className="text-2xl font-semibold tracking-tight">
                 Need something that doesn&apos;t fit a tier?
