@@ -2,22 +2,24 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { Reveal } from "@/components/site/reveal";
-import { SectionHeading } from "@/components/site/services";
+import { SectionHeading } from "@/components/site/section-heading";
 import { formatDate, getSortedPosts } from "@/lib/journal";
 
-export function JournalTeaser() {
-  const posts = getSortedPosts();
+export function JournalTeaser({ limit = 3 }: { limit?: number }) {
+  const posts = getSortedPosts().slice(0, limit);
 
   return (
     <section id="journal" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
+          align="between"
           eyebrow="Studio journal"
-          title="Notes from the build."
-          copy="Development updates, product announcements and behind-the-scenes notes — written by the people shipping the work."
+          title="Notes from"
+          accentTitle="the build."
+          copy="Development updates, product announcements, design notes and behind-the-scenes stories — written by the people shipping the work, dated the day things actually happen."
         />
 
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
+        <div className="mt-14 grid gap-5 md:grid-cols-3">
           {posts.map((post, i) => (
             <Reveal key={post.slug} delay={i * 0.08}>
               <Link

@@ -24,24 +24,26 @@ const instrumentSerif = Instrument_Serif({
 export const metadata: Metadata = {
   metadataBase: new URL("https://viztechstudios.online"),
   alternates: { canonical: "/" },
-  title: "Viztech Studios — Apps, websites & interfaces",
+  title: "Viztech Studios — We turn ideas into digital products",
   description:
-    "Viztech Studios is an independent studio building signed Android APKs, fast websites and interface systems. Makers of Aiserie Tracks and the Indulge Playas Club storefront.",
+    "Viztech Studios is an independent technology and digital product studio: Android applications, websites, UI/UX design and digital experiences — for its own products and for clients. Makers of Aiserie Tracks and the Indulge Playas Club storefront.",
   keywords: [
     "Viztech Studios",
-    "APK development",
-    "Android app studio",
-    "website creation",
-    "UI design",
+    "app development",
+    "Android app development",
+    "website development",
+    "UI UX design",
+    "digital product studio",
     "React Native",
     "Next.js",
+    "Philippines",
   ],
   authors: [{ name: "Viztech Studios" }],
   icons: { icon: "/logo.svg" },
   openGraph: {
-    title: "Viztech Studios — Apps, websites & interfaces",
+    title: "Viztech Studios — We turn ideas into digital products",
     description:
-      "Signed Android APKs, fast websites and interface systems from a small senior team.",
+      "An independent technology and digital product studio: applications, websites and UI/UX design — designed, built, launched and maintained by one team.",
     siteName: "Viztech Studios",
     type: "website",
     url: "https://viztechstudios.online",
@@ -50,7 +52,7 @@ export const metadata: Metadata = {
         url: "/og.jpg",
         width: 1200,
         height: 630,
-        alt: "Viztech Studios — Apps, websites and interfaces, built to ship",
+        alt: "Viztech Studios — We turn ideas into digital products",
       },
     ],
   },
@@ -58,7 +60,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Viztech Studios",
     description:
-      "Signed Android APKs, fast websites and interface systems from a small senior team.",
+      "An independent technology and digital product studio: applications, websites and UI/UX design.",
     images: ["/og.jpg"],
   },
 };

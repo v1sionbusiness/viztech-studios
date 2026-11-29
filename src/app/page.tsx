@@ -1,15 +1,16 @@
-import { Contact } from "@/components/site/contact";
-import { Faq } from "@/components/site/faq";
 import { Footer } from "@/components/site/footer";
 import { Hero } from "@/components/site/hero";
 import { JournalTeaser } from "@/components/site/journal-teaser";
 import { Navbar } from "@/components/site/navbar";
-import { Pricing } from "@/components/site/pricing";
-import { Process } from "@/components/site/process";
-import { Services } from "@/components/site/services";
-import { Studio } from "@/components/site/studio";
-import { Trust } from "@/components/site/trust";
-import { Work } from "@/components/site/work";
+import {
+  Achievements,
+  ApproachTeaser,
+  BuiltByViztech,
+  CtaBand,
+  FeaturedProjects,
+  StudioIntro,
+  WhatWeDo,
+} from "@/components/site/home-sections";
 
 const CAPABILITIES = [
   "Application Development",
@@ -55,15 +56,14 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
         <Marquee />
-        <Services />
-        <Work />
-        <Process />
-        <Pricing />
-        <Studio />
-        <Trust />
-        <Faq />
+        <FeaturedProjects />
+        <WhatWeDo />
+        <BuiltByViztech />
+        <ApproachTeaser />
+        <StudioIntro />
+        <Achievements />
         <JournalTeaser />
-        <Contact />
+        <CtaBand />
       </main>
       <Footer />
     </div>

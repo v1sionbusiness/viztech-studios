@@ -117,7 +117,7 @@ export default async function JournalPostPage({
             <div className="rounded-3xl border border-mint/25 bg-gradient-to-br from-mint/12 via-card to-lime/10 p-7">
               <p className="text-sm leading-relaxed text-muted-foreground">
                 Working on something that should ship?{" "}
-                <Link href="/#contact" className="inline-flex items-center gap-1 font-medium text-mint hover:underline">
+                <Link href="/start/" className="inline-flex items-center gap-1 font-medium text-mint hover:underline">
                   Send a project inquiry
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>{" "}

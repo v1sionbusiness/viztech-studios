@@ -1,3 +1,5 @@
+import { LATEST_RELEASE, formatReleaseDate } from "@/lib/releases";
+
 export type CaseStudySection = {
   heading: string;
   paragraphs: string[];
@@ -10,6 +12,8 @@ export type CaseStudy = {
   title: string;
   tagline: string;
   intro: string;
+  objective: string;
+  features: string[];
   role: string;
   status: string;
   release: string;
@@ -33,8 +37,18 @@ export const CASE_STUDIES: CaseStudy[] = [
     intro:
       "Aiserie Tracks is Viztech Studios' own product: a jungle-green personal finance tracker that runs as a signed Android app, an installable iPhone PWA and a web app — all from one React Native codebase. It logs income and expenses across 22 official bank and e-wallet tiles, reads receipts on-device, and answers one question every day: how much is safe to spend?",
     role: "Design + development + release engineering — built and maintained by Viztech Studios",
+    objective:
+      "Give Filipinos a private, offline-first money tracker that answers 'can I afford this today?' — designed and shipped outside the app stores at zero distribution cost.",
+    features: [
+      "22 official bank and e-wallet tiles with real brand marks",
+      "Safe-to-spend daily advisor with month-end projections",
+      "On-device receipt OCR (ML Kit) — nothing uploaded",
+      "SMS purchase detection pasted straight into a transaction",
+      "Privacy shield and optional PIN lock with lockout",
+      "Backup and restore, CSV/PDF reports, recurring transactions, budget alerts and goals",
+    ],
     status: "Live on Android, iOS and web",
-    release: "v4.5.0 — November 28, 2026",
+    release: `${LATEST_RELEASE.tag} — ${formatReleaseDate(LATEST_RELEASE.date)}`,
     challenge: {
       heading: "The challenge",
       paragraphs: [
@@ -69,7 +83,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       {
         step: "04",
         title: "Ship & iterate",
-        body: "Five tagged releases shipped in November 2026 alone (v4.0.0 through v4.5.0), each driven by what testers reported on real devices — the fastest possible fix-to-hand loop with no store review in between.",
+        body: "Six tagged v4 releases shipped in November 2026 (v4.0.0 through v4.5.0) — nineteen releases total that month, each driven by what testers reported on real devices — the fastest possible fix-to-hand loop with no store review in between.",
       },
     ],
     tech: ["Expo SDK 58", "React Native", "TypeScript", "ML Kit OCR", "AsyncStorage", "EAS Build", "GitHub Actions"],
@@ -77,6 +91,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       heading: "Where it stands today",
       paragraphs: [
         "v4.5.0 shipped on November 28, 2026 as a repair-and-craft release: the bottom tab rail now carries an explicit z-index so Android's new-architecture screen layer can never paint over it again — fixing the \"buttons below are missing but still clickable\" bug — and the app icon was redrawn as the Ledger A, a single geometric monogram wired into every launcher layer including Android 13+ themed icons.",
+        `The current stable release is ${LATEST_RELEASE.tag} (“${LATEST_RELEASE.title}”), published ${formatReleaseDate(LATEST_RELEASE.date)} — the version shown across this site is read from the GitHub Releases API at every deploy, so it stays correct by construction.`,
         "The launch sequence was rebuilt in the same pass: a transparent glyph on the jungle canvas for the native splash, a loop-free boot curtain roughly 15% shorter than before, and an inline theme-aware splash so the PWA never opens on a bare background. The next release is already being shaped by tester feedback, the same way every one before it was.",
       ],
     },
@@ -101,7 +116,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
     ],
     links: [
-      { label: "Download v4.5.0 APK", href: "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v4.5.0", external: true },
+      { label: `Download ${LATEST_RELEASE.tag} APK`, href: LATEST_RELEASE.htmlUrl, external: true },
       { label: "Official website", href: "https://v1sionbusiness.github.io/aiserie-tracks-site/", external: true },
       { label: "GitHub repository", href: "https://github.com/ViztechStudios/aiserie-tracks", external: true },
       { label: "Install the PWA", href: "https://viztechstudios.github.io/aiserie-tracks/", external: true },
@@ -117,8 +132,17 @@ export const CASE_STUDIES: CaseStudy[] = [
     intro:
       "Because Aiserie Tracks ships outside the app stores, its website is its store listing. This single-page product tour has one job: explain the app in one scroll, convince on privacy, and put a signed APK one click away — while costing nothing to run.",
     role: "Design + development + deployment — built by Viztech Studios",
+    objective:
+      "Turn store-less distribution into a one-click download: a single-scroll product tour that explains the app, convinces on privacy and ends at a working APK link — at zero hosting cost.",
+    features: [
+      "One-scroll product tour written copy-first",
+      "Wallet catalogue showing all 22 real brand tiles",
+      "Step-by-step install guides for Android and iPhone",
+      "Download button pinned to a tagged GitHub release",
+      "Scroll reveals and a phone mockup, zero dependencies",
+    ],
     status: "Live on GitHub Pages",
-    release: "Serves the v4.5.0 release",
+    release: `Serves the ${LATEST_RELEASE.tag} release`,
     challenge: {
       heading: "The challenge",
       paragraphs: [
@@ -159,7 +183,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     implementation: {
       heading: "Where it stands today",
       paragraphs: [
-        "The site is live at v1sionbusiness.github.io/aiserie-tracks-site, served from GitHub Pages at zero cost. It carries the current v4.5.0 download and the full feature tour — glassmorphism, the wallet catalogue, purchase detection, receipt scanning, the advisor and the privacy tools.",
+        `The site is live at v1sionbusiness.github.io/aiserie-tracks-site, served from GitHub Pages at zero cost. It carries the current ${LATEST_RELEASE.tag} download and the full feature tour — glassmorphism, the wallet catalogue, purchase detection, receipt scanning, the advisor and the privacy tools.`,
         "Because it is plain static files, updates are as cheap as editing text: no dependencies to audit, no framework to upgrade, no pipeline to keep green. That is the point of the zero-build approach — the site will still build in ten years with nothing but a browser.",
       ],
     },
@@ -190,6 +214,15 @@ export const CASE_STUDIES: CaseStudy[] = [
     intro:
       "Indulge Playas Club is a Manila-born clothing label with a stark black-and-white identity. We designed and built the storefront that sells its numbered small-batch drops: QR checkout with manual verification, membership tiers from ROOKIE to VIP, and location-based shipping rates.",
     role: "Design + development — website and brand experience built by Viztech Studios",
+    objective:
+      "Sell numbered small-batch drops the way Manila actually pays — QR checkout with human verification, membership tiers and zone-based shipping — without a commerce platform or gateway fees.",
+    features: [
+      "Numbered drop pages led by oversized type and photography",
+      "IPC Pay: per-order QR generation with manual payment verification",
+      "Accounts with ROOKIE → HOMIE → OG → VIP membership tiers",
+      "Location-based shipping: Metro Manila flat rate, provincial zones",
+      "Carts and order history built for drop-day bursts",
+    ],
     status: "Live on Render",
     release: "Serving live drops",
     challenge: {

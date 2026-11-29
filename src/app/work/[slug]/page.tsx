@@ -72,7 +72,7 @@ export default async function CaseStudyPage({
         <article className="mx-auto max-w-5xl">
           <Reveal>
             <Link
-              href="/#work"
+              href="/work/"
               className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowRight className="h-3.5 w-3.5 rotate-180" aria-hidden="true" />
@@ -95,6 +95,12 @@ export default async function CaseStudyPage({
             <dl className="mt-10 grid gap-4 rounded-3xl border border-border bg-card/50 p-6 sm:grid-cols-3">
               <div>
                 <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                  Objective
+                </dt>
+                <dd className="mt-1.5 text-sm leading-relaxed text-foreground/90">{study.objective}</dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                   Role
                 </dt>
                 <dd className="mt-1.5 text-sm leading-relaxed text-foreground/90">{study.role}</dd>
@@ -111,16 +117,29 @@ export default async function CaseStudyPage({
                   {study.status}
                 </dd>
               </div>
-              <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  Current release
-                </dt>
-                <dd className="mt-1.5 text-sm font-medium text-foreground/90">{study.release}</dd>
-              </div>
             </dl>
           </Reveal>
 
           <div className="mt-16 space-y-16">
+            <Reveal>
+              <section>
+                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                  Features &amp; functionality
+                </h2>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {study.features.map((feature) => (
+                    <li key={feature} className="flex gap-3 rounded-2xl border border-border bg-card/50 p-4">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-mint" aria-hidden="true" />
+                      <span className="text-sm leading-relaxed text-foreground/85">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                  Current release: {study.release}
+                </p>
+              </section>
+            </Reveal>
+
             <Reveal>
               <section>
                 <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -265,7 +284,7 @@ export default async function CaseStudyPage({
               </div>
               <p className="relative mt-6 text-sm text-muted-foreground">
                 Want something like this built for you?{" "}
-                <Link href="/#contact" className="inline-flex items-center gap-1 font-medium text-mint hover:underline">
+                <Link href="/start/" className="inline-flex items-center gap-1 font-medium text-mint hover:underline">
                   Start a project
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>

@@ -28,9 +28,10 @@ const SECTIONS: { heading: string; paragraphs: string[] }[] = [
     ],
   },
   {
-    heading: "Local preferences",
+    heading: "Local preferences and the wizard draft",
     paragraphs: [
-      "The only thing this site stores is your light/dark theme preference, saved in your browser's local storage on your own device. Clearing your browser data removes it. It never leaves your device.",
+      "This site stores only two things, both in your browser's local storage on your own device: your light/dark theme preference, and — if you use the project wizard — a draft of your answers so an accidental refresh does not eat your work. The draft is written by your browser, read by your browser, and never transmitted anywhere. The “Clear saved draft” button (or clearing your browser data) removes it permanently.",
+      "If you use the wizard's copy buttons, the brief or the studio's email address is placed on your clipboard at your request — also entirely on your device.",
     ],
   },
   {
@@ -43,7 +44,7 @@ const SECTIONS: { heading: string; paragraphs: string[] }[] = [
   {
     heading: "Contact",
     paragraphs: [
-      "Questions about this page, or anything else? Use the inquiry form on the main site, or the copy-address button next to it, which places our email address on your clipboard at your request. We deliberately do not print the address as text — it is how we keep automated spam out of an inbox that answers real clients.",
+      "Questions about this page, or anything else? Use the project wizard on the start page, or the copy-address button in the contact section, which places our email address on your clipboard at your request. We deliberately do not print the address as text — it is how we keep automated spam out of an inbox that answers real clients.",
     ],
   },
 ];

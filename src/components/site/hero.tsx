@@ -1,9 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { ArrowRight, ShieldCheck, Sparkles, Wifi } from "lucide-react";
 
-import { STUDIO } from "@/lib/site";
+import { STUDIO, STUDIO_STATS } from "@/lib/site";
+import { LATEST_RELEASE } from "@/lib/releases";
 
 const bars = [34, 52, 40, 68, 58, 84, 62];
 
@@ -15,8 +17,7 @@ export function Hero() {
         aria-hidden="true"
         className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full opacity-70 blur-3xl"
         style={{
-          background:
-            "radial-gradient(closest-side, var(--glow), transparent 72%)",
+          background: "radial-gradient(closest-side, var(--glow), transparent 72%)",
         }}
       />
 
@@ -32,7 +33,7 @@ export function Hero() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-mint" />
             </span>
-            Independent product studio
+            Independent technology &amp; digital product studio
           </motion.div>
 
           <motion.h1
@@ -41,8 +42,8 @@ export function Hero() {
             transition={{ duration: 0.6, delay: 0.08 }}
             className="mt-6 text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[4.35rem]"
           >
-            Apps, websites and interfaces —{" "}
-            <span className="font-display italic text-mint">built to ship.</span>
+            We turn ideas into{" "}
+            <span className="font-display italic text-mint">digital products.</span>
           </motion.h1>
 
           <motion.p
@@ -51,9 +52,9 @@ export function Hero() {
             transition={{ duration: 0.6, delay: 0.16 }}
             className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
           >
-            Viztech Studios is a small, senior team that designs and builds Android
-            apps, marketing sites and product UI. From the first signed APK to the
-            final deploy, one team owns the whole stack.
+            Viztech Studios designs and builds applications, websites, and digital
+            experiences made to work in the real world — designed, engineered,
+            launched and maintained by one team.
           </motion.p>
 
           <motion.div
@@ -62,19 +63,19 @@ export function Hero() {
             transition={{ duration: 0.6, delay: 0.24 }}
             className="mt-8 flex flex-wrap items-center gap-3"
           >
-            <a
-              href="#work"
+            <Link
+              href="/work/"
               className="group inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
             >
-              See the work
+              Explore our work
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </a>
-            <a
-              href="#services"
+            </Link>
+            <Link
+              href="/start/"
               className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-card/60 px-6 text-sm font-semibold backdrop-blur transition-colors hover:bg-accent"
             >
-              What we do
-            </a>
+              Start a project
+            </Link>
           </motion.div>
 
           <motion.dl
@@ -83,16 +84,24 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.35 }}
             className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-border pt-6 sm:grid-cols-4"
           >
-            {STUDIO.stats.map((stat) => (
-              <div key={stat.label} className="flex flex-col">
-                <dt className="order-last mt-1 text-[11px] leading-snug text-muted-foreground">
-                  {stat.label}
-                </dt>
-                <dd className="text-2xl font-semibold tracking-tight text-mint">
-                  {stat.value}
-                </dd>
-              </div>
-            ))}
+            {STUDIO_STATS.map((stat) => {
+              const external = stat.href.startsWith("http");
+              return (
+                <Link
+                  key={stat.label}
+                  href={stat.href}
+                  {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
+                  className="group flex flex-col"
+                >
+                  <dt className="order-last mt-1 text-[11px] leading-snug text-muted-foreground transition-colors group-hover:text-foreground">
+                    {stat.label}
+                  </dt>
+                  <dd className="text-2xl font-semibold tracking-tight text-mint transition-transform group-hover:-translate-y-0.5">
+                    {stat.value}
+                  </dd>
+                </Link>
+              );
+            })}
           </motion.dl>
         </div>
 
@@ -230,7 +239,9 @@ export function Hero() {
               <ShieldCheck className="h-4 w-4 text-mint" />
               <div className="leading-tight">
                 <p className="text-[11px] font-semibold">Signed APK</p>
-                <p className="text-[10px] text-muted-foreground">v4.5.0 · GitHub Release</p>
+                <p className="text-[10px] text-muted-foreground">
+                  {LATEST_RELEASE.tag} · GitHub Release
+                </p>
               </div>
             </div>
 
@@ -244,7 +255,7 @@ export function Hero() {
           </div>
 
           <p className="mt-5 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            Preview · Aiserie Tracks interface
+            Featured product · {STUDIO.name} builds Aiserie Tracks
           </p>
         </motion.div>
       </div>

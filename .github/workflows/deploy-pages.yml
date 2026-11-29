@@ -29,6 +29,9 @@ jobs:
 
       - name: Build static export
         run: bun run build:pages
+        env:
+          # Lets the release-sync script read public GitHub APIs without rate limits
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Verify build output
         run: |

@@ -1,0 +1,196 @@
+{
+  "repo": "https://github.com/ViztechStudios/aiserie-tracks",
+  "generatedAt": "2026-11-29T06:37:58.430Z",
+  "releases": [
+    {
+      "tag": "v4.5.0",
+      "title": "Foundation & Finish",
+      "excerpt": "A repair and craft update aimed squarely at what testers felt on device: the bottom rail vanishing, a launch experience that looked unfinished, and an app icon that never seemed to change. Everything below is visible the…",
+      "date": "2026-11-28T02:14:02Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v4.5.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v4.5.0/AiserieTracks-v4.5.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v4.5.0"
+    },
+    {
+      "tag": "v4.4.0",
+      "title": "Polish & Poise",
+      "excerpt": "A refinement update with one goal: everything you touch and see should feel calm, crisp and professional. No new features to learn — the same app, noticeably better behaved. The 22 brand logos (GCash, Maya, Coins.ph, Gra…",
+      "date": "2026-11-27T09:22:16Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v4.4.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v4.4.0/AiserieTracks-v4.4.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v4.4.0"
+    },
+    {
+      "tag": "v4.3.0",
+      "title": "Showroom Match",
+      "excerpt": "The app now looks exactly like the mockups on the Aiserie website: a deep jungle night canvas with a moonlit aurora glow, and frosted glass panes floating straight on it. Same identity, every feature kept — and the websi…",
+      "date": "2026-11-27T08:51:42Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v4.3.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v4.3.0/AiserieTracks-v4.3.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v4.3.0"
+    },
+    {
+      "tag": "v4.2.0",
+      "title": "Stability, Security & Release Readiness",
+      "excerpt": "A refinement update on top of v4.1.0 \"Orbit & Frost\": same identity, same frosted glass look, same features — everything just works better. Fixed the startup/interaction crash reported on v4.1.0 (\"Attempting to run JS dr…",
+      "date": "2026-11-27T05:32:20Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v4.2.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v4.2.0/AiserieTracks-v4.2.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v4.2.0"
+    },
+    {
+      "tag": "v4.1.0",
+      "title": "v4.1.0",
+      "excerpt": "Aiserie Tracks v4.1.0 — \"Orbit & Frost\" New identity: the Orbit A monogram now leads the app icon, splash screens and boot experience; cards are frosted glass over a softly lit aurora backdrop; the boot screen is a quiet…",
+      "date": "2026-11-27T02:40:53Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v4.1.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v4.1.0/AiserieTracks-v4.1.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v4.1.0"
+    },
+    {
+      "tag": "v4.0.0",
+      "title": "v4.0.0",
+      "excerpt": "Aiserie Tracks v4.0.0 — \"Privacy & peace of mind\" Fixes the crash when adding a balance (animated money counters used two animation drivers on the same view — the exact cause of the \"Aiserie hit a snag\" screen). New: pri…",
+      "date": "2026-11-26T17:01:17Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v4.0.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v4.0.0/AiserieTracks-v4.0.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v4.0.0"
+    },
+    {
+      "tag": "v3.0.1",
+      "title": "The crash, fixed",
+      "excerpt": "Hotfix release for the v3.0.0 launch crash — the app opens reliably again, no matter what. Some recurring rules (missing dates from older data or an interrupted write) could crash the Finance screen with a white screen.…",
+      "date": "2026-11-26T16:24:52Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v3.0.1.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v3.0.1/AiserieTracks-v3.0.1.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v3.0.1"
+    },
+    {
+      "tag": "v3.0.0",
+      "title": "digit PIN app lock (new)",
+      "excerpt": "The biggest update yet — same hand drawn heart, sharper everywhere. v3.0.0 makes every peso visible in motion, adds piggy bank savings goals, search for the ledger, an optional PIN gate, and halves the download size. Eve…",
+      "date": "2026-11-26T15:30:49Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v3.0.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v3.0.0/AiserieTracks-v3.0.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v3.0.0"
+    },
+    {
+      "tag": "v2.7.0",
+      "title": "everything stays on-device",
+      "excerpt": "Export backup file — one JSON file with all transactions, wallets, tasks, budgets, bills, recurring schedules, alert state and your preferences. Created entirely on device; you choose where it goes. Import backup file —…",
+      "date": "2026-11-26T13:43:05Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v2.7.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v2.7.0/AiserieTracks-v2.7.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v2.7.0"
+    },
+    {
+      "tag": "v2.6.0",
+      "title": "One logo, everywhere",
+      "excerpt": "The app icon had quietly drifted out of the app: Android installs still showed the old blue wave logo, the iPhone home screen icon was the painterly first draft pair, and the iOS launch screens were a dark navy leftover…",
+      "date": "2026-11-26T11:57:38Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v2.6.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v2.6.0/AiserieTracks-v2.6.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v2.6.0"
+    },
+    {
+      "tag": "v2.5.0",
+      "title": "v2.5.0",
+      "excerpt": "The companions look (and move) like proper studio art now. Mascots, redrawn by hand Fern the tabby and Bark the pup are now clean flat vector illustrations with transparent backgrounds — no more AI render boxes, and they…",
+      "date": "2026-11-26T02:32:57Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v2.5.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v2.5.0/AiserieTracks-v2.5.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v2.5.0"
+    },
+    {
+      "tag": "v2.4.0",
+      "title": "v2.4.0",
+      "excerpt": "The biggest update yet: four tabs, wallet transfers, envelope budgets, bill reminders, streaks — and remove data that actually works. Remove data fixes Deleting transactions, removing wallets and erasing all data used to…",
+      "date": "2026-11-26T01:16:04Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v2.4.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v2.4.0/AiserieTracks-v2.4.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v2.4.0"
+    },
+    {
+      "tag": "v2.3.1",
+      "title": "v2.3.1",
+      "excerpt": "The dog and cat update, polished for every screen. Fern & Bark design (v2.3.0, first public release) New mascots: a waving tabby greets you by name on Home, the pup and tabby duo stars on every empty page, and the bespec…",
+      "date": "2026-11-26T00:20:38Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v2.3.1.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v2.3.1/AiserieTracks-v2.3.1.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v2.3.1"
+    },
+    {
+      "tag": "v2.1.0",
+      "title": "v2.1.0",
+      "excerpt": "A ground up design pass, and a fix for the bottom navigation that would not render its icons on some devices. Fixed Bottom navigation now always shows its icons and labels — on every device, every launch. The bar is rebu…",
+      "date": "2026-11-24T15:45:33Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v2.1.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v2.1.0/AiserieTracks-v2.1.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v2.1.0"
+    },
+    {
+      "tag": "v2.0.2",
+      "title": "Manila Gold",
+      "excerpt": "A ground up art direction pass. The old look stacked effects — aurora blobs, glass pills, glow halos — and read as generated. This release replaces effects with craft and roots the identity in Filipino material culture:…",
+      "date": "2026-11-24T10:16:04Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v2.0.2.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v2.0.2/AiserieTracks-v2.0.2.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v2.0.2"
+    },
+    {
+      "tag": "v2.0.1",
+      "title": "What's new in v2.0.1",
+      "excerpt": "The craft pass on top of Midnight Ocean: Manrope typeface everywhere — v2.0.0 referenced Manrope but never shipped it, so headings silently fell back to the system font. Now the full 500/700/800 ramp loads at boot. Woven…",
+      "date": "2026-11-24T09:33:54Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v2.0.1.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v2.0.1/AiserieTracks-v2.0.1.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v2.0.1"
+    },
+    {
+      "tag": "v2.0.0",
+      "title": "free PWA)",
+      "excerpt": "The big one. v2.0.0 \"Midnight Ocean\" redesigns the whole app and makes adding your bank stupid simple. 🌙 Dark mode with animated switching System / Light / Dark switch in Settings (dark is a deep midnight blue glass wit…",
+      "date": "2026-11-24T08:29:29Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v2.0.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v2.0.0/AiserieTracks-v2.0.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v2.0.0"
+    },
+    {
+      "tag": "v1.3.0",
+      "title": "What's new",
+      "excerpt": "Aiserie Tracks v1.3.0 — the glass & polish update New Tasks (things to do) — add money chores, star the important ones, check them off with springy animations and a live progress card. Your next task even shows up on Hom…",
+      "date": "2026-11-24T06:45:19Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v1.3.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v1.3.0/AiserieTracks-v1.3.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v1.3.0"
+    },
+    {
+      "tag": "v1.2.0",
+      "title": "iOS (iPhone / iPad)",
+      "excerpt": "Aiserie Tracks v1.2.0 — zero cost distribution release Install the PWA — no App Store, no fee: 1. Open https://viztechstudios.github.io/aiserie tracks/ in Safari 2. Tap Share (□↑) → Add to Home Screen → Add 3. Aiserie la…",
+      "date": "2026-11-24T04:03:37Z",
+      "prerelease": false,
+      "apkName": "AiserieTracks-v1.2.0.apk",
+      "apkUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/download/v1.2.0/AiserieTracks-v1.2.0.apk",
+      "htmlUrl": "https://github.com/ViztechStudios/aiserie-tracks/releases/tag/v1.2.0"
+    }
+  ]
+}

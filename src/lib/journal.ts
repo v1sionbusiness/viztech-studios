@@ -1,3 +1,8 @@
+// Studio Journal — dated, real entries only.
+// Categories: Development · Product Updates · Studio News · Design · Technology
+// Publishing a new article = adding one object to POSTS. No page redesign needed.
+// Never add fictional events or backdated announcements.
+
 export type JournalSection = {
   heading?: string;
   paragraphs: string[];
@@ -7,7 +12,7 @@ export type JournalPost = {
   slug: string;
   title: string;
   date: string; // ISO date — the actual publication date
-  category: string;
+  category: "Development" | "Product Updates" | "Studio News" | "Design" | "Technology";
   excerpt: string;
   cover: string;
   coverAlt: string;
@@ -15,12 +20,101 @@ export type JournalPost = {
   sections: JournalSection[];
 };
 
+export const JOURNAL_CATEGORIES = [
+  "All",
+  "Development",
+  "Product Updates",
+  "Studio News",
+  "Design",
+  "Technology",
+] as const;
+
 export const POSTS: JournalPost[] = [
+  {
+    slug: "viztech-studios-3-0",
+    title: "Website 3.0: the digital studio experience",
+    date: "2026-11-29",
+    category: "Studio News",
+    excerpt:
+      "Viztech Studios 3.0 is live: a full multi-page studio platform — portfolio, product showcase, services, process, pricing, journal, partnerships and a seven-step quotation system — with verified release data wired straight from GitHub.",
+    cover: "/screenshots/site-3-0-home.jpg",
+    coverAlt: "The Viztech Studios 3.0 homepage: We turn ideas into digital products, with a phone preview of Aiserie Tracks",
+    minutes: 5,
+    sections: [
+      {
+        paragraphs: [
+          "The studio site has grown again. Version 1.0 was a portfolio card. Version 2.0 added case studies, honest pricing and this journal. Version 3.0 — live today at viztechstudios.online — is a complete studio platform, and it was built on one rule: nothing on it that isn't real.",
+        ],
+      },
+      {
+        heading: "What is new",
+        paragraphs: [
+          "The single page became a full platform. Work, Services, Studio, Process, Pricing, Journal and Contact each get a dedicated page now, plus three that are new: Built by Viztech (the products the studio develops and maintains itself, starting with Aiserie Tracks), Partnerships (a proper channel for collaboration proposals), and a Start-a-project wizard — a seven-step guided inquiry that assembles a structured project brief.",
+          "Two things were non-negotiable while building it. First, version honesty: the Aiserie Tracks version, release date and download link on this site are fetched from the GitHub Releases API at every deploy, so they can never quietly go stale. Second, delivery honesty: the wizard composes the brief into your own email app — nothing is stored, nothing is pretended. When a backend that can accept submissions exists, the button will say so.",
+        ],
+      },
+      {
+        heading: "The client portal, previewed honestly",
+        paragraphs: [
+          "A client portal — logins, project dashboards, milestones, deliverables, invoices — is designed and on the roadmap. It is not live, and we refuse to fake it: the portal page describes exactly what is planned and why it is not here yet (it needs real authentication and a database, which this deliberately static site does not have). It will launch with invited clients when the infrastructure is ready.",
+        ],
+      },
+      {
+        heading: "Same identity, sharper execution",
+        paragraphs: [
+          "The brand is unchanged — the jungle-green palette, the mint, the serif italics — but every page got the editorial treatment: large type, structured grids, real screenshots in device frames, and motion that only runs where it helps. A refreshed logo mark leads the new identity, and the whole site still ships as a static export with zero monthly hosting cost.",
+        ],
+      },
+      {
+        heading: "Where to poke at it",
+        paragraphs: [
+          "Start with the homepage, open a case study, run the wizard, and check the Built by Viztech page — the version number there is whatever GitHub says it is, the day you look. Found something off? The contact page is one click away.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "inquiry-wizard-without-backend",
+    title: "Shipping a real inquiry form when you have no backend",
+    date: "2026-11-29",
+    category: "Development",
+    excerpt:
+      "This site is a static export — there is no server to accept a form POST. Here is how the seven-step quotation wizard still delivers real inquiries without storing, faking or leaking anything.",
+    cover: "/screenshots/site-3-0-wizard.jpg",
+    coverAlt: "The Viztech Studios project inquiry wizard, step one: choose a service",
+    minutes: 4,
+    sections: [
+      {
+        paragraphs: [
+          "Viztech Studios runs on GitHub Pages — a static export of a Next.js site. It is fast, free to host, and has no backend at all. That last part is a problem when a client wants an inquiry form, because most forms POST to a server. There are three honest ways to solve this: rent a server, use a third-party form service, or use the one network client every visitor already has — their email app.",
+        ],
+      },
+      {
+        heading: "Why not a form service",
+        paragraphs: [
+          "Form services work, but each adds a dependency, a privacy surface and usually a subscription. For a studio whose own product pitches zero-cost infrastructure and on-device privacy, routing visitor data through a third-party inbox service would sit oddly with the story we tell. So the site uses the visitor's own mail client as the transport: the wizard assembles the brief and hands it to the mail app pre-filled, from the visitor's device, with their explicit send action. Nothing touches a server we control — there is no server.",
+        ],
+      },
+      {
+        heading: "How the wizard works",
+        paragraphs: [
+          "Seven steps: service, description, features, budget, timeline, contact details, review. Each step validates in the browser — required fields, email format, minimum description length — and the draft is saved to the device's local storage as you go, so an accidental refresh does not eat your work. The final review shows the structured brief exactly as it will be delivered: service, features, budget range, timeline, contact details.",
+          "Pressing send builds a mailto link at click time — never before — and opens the visitor's email app with everything pre-filled. There is a copy-to-clipboard path for devices without a mail app, a cooldown that prevents accidental double-submission, and a honeypot field that bots fill and humans never see. The confirmation message tells the truth: your email app opened with the inquiry; press send and it is delivered.",
+        ],
+      },
+      {
+        heading: "The one thing we will not do",
+        paragraphs: [
+          "Pretend. A form that shows a success animation while the message silently dies — or worse, gets stored in a database nobody reads — is a broken form wearing a costume. When the studio ships a backend, the wizard will get a real submission endpoint and the confirmation will change to match. Until then, the mail app is the deliverer, and every word on this site says so.",
+        ],
+      },
+    ],
+  },
   {
     slug: "aiserie-tracks-v4-5-0",
     title: "Aiserie Tracks v4.5.0 — the bottom rail, the Ledger A and a calmer launch",
     date: "2026-11-28",
-    category: "Release",
+    category: "Product Updates",
     excerpt:
       "A repair-and-craft update: the tab rail can no longer lose a stacking fight on Android, the icon is redrawn as the Ledger A, and the whole launch sequence now looks finished on every platform.",
     cover: "/screenshots/aiserie-app-wallets.jpg",
@@ -65,7 +159,7 @@ export const POSTS: JournalPost[] = [
     slug: "indulge-playas-club-notes",
     title: "Building Indulge Playas Club: a storefront designed for drop day",
     date: "2026-11-29",
-    category: "Project notes",
+    category: "Development",
     excerpt:
       "Why IPC's storefront is hand-built HTML instead of a commerce platform, how IPC Pay's QR checkout works, and what a black-and-white brand has to do with any of it.",
     cover: "/screenshots/ipc-hero.jpg",
@@ -108,11 +202,11 @@ export const POSTS: JournalPost[] = [
     slug: "viztech-studios-2-0",
     title: "Website 2.0: case studies, honest pricing and this journal",
     date: "2026-11-29",
-    category: "Studio",
+    category: "Studio News",
     excerpt:
       "The site grew up: real screenshots, dedicated case studies, starting prices written honestly, a proper inquiry form and a journal we will actually keep writing.",
     cover: "/og.jpg",
-    coverAlt: "Viztech Studios website 2.0 open graph card",
+    coverAlt: "Viztech Studios website open graph card",
     minutes: 3,
     sections: [
       {
@@ -152,8 +246,15 @@ export function getSortedPosts(): JournalPost[] {
 }
 
 export function getRelated(slug: string, count = 2): JournalPost[] {
+  const post = getPost(slug);
+  // Same-category posts first, then most recent — always truthful neighbours.
   return getSortedPosts()
     .filter((p) => p.slug !== slug)
+    .sort((a, b) => {
+      const aMatch = post && a.category === post.category ? 1 : 0;
+      const bMatch = post && b.category === post.category ? 1 : 0;
+      return bMatch - aMatch;
+    })
     .slice(0, count);
 }
 
