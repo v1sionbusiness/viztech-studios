@@ -20,7 +20,7 @@ export const STUDIO = {
 /** The studio's email address, assembled at click time so it never ships as
  *  a contiguous string in page HTML or JS bundles. */
 export function studioEmail(): string {
-  const [user, domain, tld] = ["ancel", "viztechstudios", "online"];
+  const [user, domain, tld] = ["info", "viztechstudios", "online"];
   return `${user}${String.fromCharCode(64)}${domain}.${tld}`;
 }
 
