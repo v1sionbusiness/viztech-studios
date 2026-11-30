@@ -9,7 +9,7 @@ export function JournalTeaser({ limit = 3 }: { limit?: number }) {
   const posts = getSortedPosts().slice(0, limit);
 
   return (
-    <section id="journal" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
+    <section id="journal" className="scroll-mt-24 border-y border-border bg-card/30 px-5 py-16 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           align="between"
@@ -19,7 +19,7 @@ export function JournalTeaser({ limit = 3 }: { limit?: number }) {
           copy="Release announcements, development notes and studio updates — written when things actually ship, dated the day they happen."
         />
 
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
           {posts.map((post, i) => (
             <Reveal key={post.slug} delay={i * 0.08}>
               <Link

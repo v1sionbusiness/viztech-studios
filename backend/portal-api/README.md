@@ -101,7 +101,44 @@ Client endpoints (used by the website):
 | POST | `/api/auth/login` | `{email, password}` | → `{token, expiresAt, data}` |
 | POST | `/api/auth/logout` | – (Bearer) | revokes the session |
 | GET | `/api/me` | – (Bearer) | fresh portal data |
+| POST | `/api/inquiries` | brief fields (see below) | → `{id, reference}` — the wizard's server-side path |
 | GET | `/api/health` | – | uptime probe for auto-detection |
+
+Public inquiry endpoint (V4.0):
+
+```bash
+curl -s "$API/api/inquiries" \
+  -H 'Content-Type: application/json' \
+  -d '{
+        "name": "Juan Dela Cruz",
+        "email": "juan@example.com",
+        "service": "websites",
+        "description": "A storefront for a small clothing label...",
+        "features": "QR checkout, membership tiers",
+        "budget": "₱15,000 – ₱30,000",
+        "timeline": "1 – 3 months"
+      }'
+# -> {"id":"VZ-INQ-XXXXXX","reference":"VZ-INQ-XXXXXX","received":"..."}
+```
+
+Rate limited to 5 submissions per 10 minutes per address. Stored in the
+`inquiries` table with status `new`; the admin dashboard at `/admin/` reads and
+manages them. Statuses: `new`, `read`, `quoted`, `approved`, `archived`.
+
+Admin endpoints (all require the admin bearer token):
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/api/admin/login` | `{password}` → `{token, expiresAt}` |
+| GET | `/api/admin/summary` | overview counts + recent inquiries |
+| GET | `/api/admin/clients` | list clients |
+| POST | `/api/admin/clients` | `{email, name, password, data?}` → issues Access ID |
+| PUT | `/api/admin/clients/:id` | update name / password / data |
+| DELETE | `/api/admin/clients/:id` | delete client + sessions |
+| GET | `/api/admin/inquiries` | list inquiries (`?status=` optional) |
+| GET | `/api/admin/inquiries/:id` | full inquiry incl. payload |
+| PUT | `/api/admin/inquiries/:id` | `{status?, notes?}` |
+| DELETE | `/api/admin/inquiries/:id` | delete inquiry |
 
 ## Security notes
 
@@ -114,9 +151,9 @@ Client endpoints (used by the website):
   development). The token is held in memory by the portal page — not in
   cookies — so no cookie-based CSRF surface exists.
 - **Rate limiting**: login attempts are throttled per isolate (10/min client,
-  5/min admin). For hardened production limits, add a Cloudflare WAF
-  rate-limiting rule on `/api/auth/login` and `/api/admin/login`, or put
-  Turnstile in front of the login form.
+  5/min admin); inquiry submissions 5 per 10 minutes per address. For hardened
+  production limits, add a Cloudflare WAF rate-limiting rule on `/api/auth/login`,
+  `/api/admin/login` and `/api/inquiries`, or put Turnstile in front of the forms.
 - **The admin password is a Worker secret**, never a repo variable. Change it
   with `wrangler secret put ADMIN_PASSWORD` — old admin sessions die at expiry
   or logout; rotate sooner by clearing the `sessions` table in D1.

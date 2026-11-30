@@ -19,6 +19,7 @@ export type Service = {
   suitable: string[];
   points: string[];
   tags: string[];
+  faqs: { q: string; a: string }[];
 };
 
 export const SERVICES: Service[] = [
@@ -74,6 +75,24 @@ export const SERVICES: Service[] = [
       "Custom web applications",
     ],
     tags: ["Next.js", "TypeScript", "Tailwind", "GitHub Pages"],
+    faqs: [
+      {
+        q: "What does the ₱15,000 starting price actually cover?",
+        a: "It covers a focused marketing or business site of a handful of pages — design, build, SEO fundamentals and deployment to your domain with SSL. Multi-page corporate sites, e-commerce storefronts and custom web applications are quoted separately after scoping, because their scope is genuinely different.",
+      },
+      {
+        q: "Can I update the content myself after launch?",
+        a: "Yes. Sites are built so content lives in clearly separated data files, and you get a walkthrough of how to edit and redeploy. If you prefer, small content updates can be done with you on a call.",
+      },
+      {
+        q: "Do I need to buy hosting?",
+        a: "Usually no. The default architecture deploys to GitHub Pages (or Cloudflare Pages) at zero monthly cost — the same setup this studio site runs on. Paid hosting is only recommended when a project genuinely needs a server, and you approve it in writing first.",
+      },
+      {
+        q: "How do payments work?",
+        a: "A fixed written quote first — the number does not move after signing. Payment is split: a start installment, a midpoint installment for longer builds, and the balance on launch. Terms are stated plainly on the process page before any money moves.",
+      },
+    ],
   },
   {
     slug: "applications",
@@ -129,6 +148,24 @@ export const SERVICES: Service[] = [
       "Maintenance and improvements",
     ],
     tags: ["Expo", "React Native", "TypeScript", "EAS Build", "GitHub Actions"],
+    faqs: [
+      {
+        q: "Why Android first — and what about iPhone?",
+        a: "Android ships as a signed APK you own and can install directly, with no store review between an update and your testers. iPhone users are covered by an installable PWA from the same codebase — it runs full-screen and installs from Safari, though it is a web app, not a native App Store build. That distinction is stated plainly everywhere it matters.",
+      },
+      {
+        q: "What does the ₱40,000 starting price actually cover?",
+        a: "It covers a focused v1 utility app — one core job done properly, with offline storage, an icon and splash set, automated release builds and 30 days of post-launch fixes. Apps with backends, payment flows or heavy integrations are quoted separately after scoping.",
+      },
+      {
+        q: "Who owns the code?",
+        a: "You do. The repository is yours, the release pipeline is documented, and nothing about your build is locked to this studio. That is deliberate — it is also how this studio treats its own products.",
+      },
+      {
+        q: "What happens after the 30 included fix days?",
+        a: "Ongoing work is optional and quoted per cycle — a release, a feature, a fix batch. There is no forced retainer; support terms are agreed in writing and can be cancelled anytime.",
+      },
+    ],
   },
   {
     slug: "design",
@@ -183,6 +220,24 @@ export const SERVICES: Service[] = [
       "Product interface improvements",
     ],
     tags: ["Figma", "Design tokens", "Motion", "Accessibility"],
+    faqs: [
+      {
+        q: "What does the ₱80,000 starting price actually cover?",
+        a: "It covers a full interface engagement for one product: research, wireframes and flows, a design system with tokens and components, interactive prototypes and developer-ready handoff. Single-screen or short engagements are quoted below that after scoping.",
+      },
+      {
+        q: "Do you build the product too, or design only?",
+        a: "Both are on offer, and they compose: a design-only engagement ends with a handoff your developers can build from directly; a design-and-build engagement keeps the same team from first wireframe to shipped release.",
+      },
+      {
+        q: "What do I get at handoff?",
+        a: "Prototypes, annotated specs, the token and component documentation, and exported assets — enough for a developer to open the files and start building without guessing measurements or states.",
+      },
+      {
+        q: "Can you redesign an existing app or website?",
+        a: "Yes — redesigns start from an audit of what exists: what works, what confuses users, what the current implementation can support. The output is a system your next version can adopt incrementally, not a pretty mock that forces a rewrite.",
+      },
+    ],
   },
 ];
 

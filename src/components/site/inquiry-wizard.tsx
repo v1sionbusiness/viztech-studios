@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+
+import { PORTAL_API_URL, probePortalApi } from "@/lib/portal-config";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -385,8 +387,28 @@ export function InquiryWizard() {
   const [locked, setLocked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [draftFound, setDraftFound] = useState(false);
+  // V4.0: when the companion backend is deployed and configured, the brief is
+  // stored server-side and gets a real reference number. When it is not, the
+  // brief is delivered through the visitor's own email app — and the page
+  // says exactly that. No mode ever pretends to be the other.
+  const [backendOk, setBackendOk] = useState<boolean | null>(Boolean(PORTAL_API_URL) ? null : false);
+  const [serverRef, setServerRef] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+
+  // Probe the companion backend once; resolves false fast when it isn't deployed.
+  useEffect(() => {
+    if (!PORTAL_API_URL) return;
+    let alive = true;
+    probePortalApi().then(({ ok }) => {
+      if (alive) setBackendOk(ok);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Restore draft + preselect service from ?service= on first mount.
   useEffect(() => {
@@ -525,9 +547,53 @@ export function InquiryWizard() {
     setStep(0);
   }
 
-  function submit() {
-    if (locked || sent) return;
-    // Honeypot: bots fill hidden fields.
+  function localReference(): string {
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+    const rand = Math.floor(Math.random() * 46656)
+      .toString(36)
+      .toUpperCase()
+      .padStart(3, "0");
+    return `VZ-LOCAL-${stamp}-${rand}`;
+  }
+
+  async function submitToBackend(): Promise<string | null> {
+    if (!PORTAL_API_URL) return null;
+    const res = await fetch(`${PORTAL_API_URL}/api/inquiries`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: brief.name.trim(),
+        email: brief.email.trim(),
+        company: brief.company.trim() || undefined,
+        service: brief.service || "other",
+        description: brief.description.trim(),
+        features:
+          brief.features.length > 0
+            ? brief.features.join(", ") + (brief.featureNotes.trim() ? ` — ${brief.featureNotes.trim()}` : "")
+            : brief.featureNotes.trim() || undefined,
+        budget: brief.budget,
+        timeline:
+          brief.timeline === "A specific date" && brief.targetDate
+            ? `${brief.timeline} (${brief.targetDate})`
+            : brief.timeline,
+        refLinks: brief.references.trim() || undefined,
+        notes: brief.notes.trim() || undefined,
+        trap: brief.trap || undefined,
+      }),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new Error(data.error || `Submission failed (${res.status}).`);
+    }
+    const data = (await res.json()) as { reference?: string };
+    return data.reference ?? null;
+  }
+
+  async function submit() {
+    if (locked || sent || submitting) return;
+    // Honeypot: bots fill hidden fields. Treat like success without doing anything.
     if (brief.trap) {
       setSent(true);
       try {
@@ -545,13 +611,49 @@ export function InquiryWizard() {
         return;
       }
     }
+
+    setSubmitError(null);
+
+    // Path 1 — backend configured: store the inquiry server-side with a real
+    // reference number. Falls back to email delivery on any failure.
+    if (backendOk && PORTAL_API_URL) {
+      setSubmitting(true);
+      try {
+        const reference = await submitToBackend();
+        setServerRef(reference);
+        setSent(true);
+        setLocked(true);
+        try {
+          window.sessionStorage.setItem(SUBMIT_KEY, "1");
+        } catch {
+          /* noop */
+        }
+        window.setTimeout(() => setLocked(false), 3000);
+        setSubmitting(false);
+        return;
+      } catch (err) {
+        setSubmitting(false);
+        setSubmitError(
+          err instanceof Error
+            ? `${err.message} The brief was not stored — use email delivery below.`
+            : "The brief was not stored — use email delivery below.",
+        );
+        // fall through to email delivery
+      }
+    }
+
+    // Path 2 — email delivery: the mail app is the transport, and the
+    // confirmation says so. The reference is a local one for the sender's
+    // own records; the studio logs the brief when the email arrives.
     const subject = `Project brief — ${brief.service ? SERVICE_LABELS[brief.service as ServiceChoice] : "New project"} — ${brief.name.trim()}`;
     const mailto = `mailto:${studioEmail()}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(composeBrief(brief))}`;
     window.location.href = mailto;
+    setServerRef(null);
     setSent(true);
     setLocked(true);
     try {
       window.sessionStorage.setItem(SUBMIT_KEY, "1");
+      window.localStorage.setItem("viztech-wizard-local-ref", localReference());
     } catch {
       /* noop */
     }
@@ -624,21 +726,45 @@ export function InquiryWizard() {
       >
         {sent ? (
           <div aria-live="polite" className="rounded-2xl border border-mint/30 bg-mint/10 p-6 sm:p-7">
-            <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Check className="h-4 w-4 text-mint" aria-hidden="true" />
-              Your email app should have opened with the project brief pre-filled.
-            </p>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              Press send in your mail app and the brief lands in the studio inbox. Nothing was
-              stored on this site — the message travels from your own mail app, not from a
-              server. We aim to reply the same day, usually within a few hours.
-            </p>
+            {serverRef ? (
+              <>
+                <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <Check className="h-4 w-4 text-mint" aria-hidden="true" />
+                  Brief received and stored.
+                </p>
+                <p className="mt-3 text-sm text-foreground/90">
+                  Your project reference is{" "}
+                  <span className="rounded-md bg-background/70 px-2 py-0.5 font-mono text-[13px] font-semibold text-mint">
+                    {serverRef}
+                  </span>
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  The brief is in the studio&apos;s inquiry queue with this reference number —
+                  keep it for follow-ups. We aim to reply the same day, usually within a few
+                  hours, with questions or a written scope.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <Check className="h-4 w-4 text-mint" aria-hidden="true" />
+                  Your email app should have opened with the project brief pre-filled.
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  Press send in your mail app and the brief lands in the studio inbox. Nothing was
+                  stored on this site — the message travels from your own mail app, not from a
+                  server, so this page cannot show a server reference. We aim to reply the same
+                  day, usually within a few hours.
+                </p>
+              </>
+            )}
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
               <button
                 type="button"
                 onClick={() => {
                   setSent(false);
                   setLocked(false);
+                  setServerRef(null);
                   try {
                     window.sessionStorage.removeItem(SUBMIT_KEY);
                   } catch {
@@ -674,10 +800,12 @@ export function InquiryWizard() {
                 Start over
               </button>
             </div>
-            <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-              Didn&apos;t open? Some devices need a mail app installed — use “Copy brief &amp;
-              address” and paste it into any mail app.
-            </p>
+            {!serverRef && (
+              <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+                Didn&apos;t open? Some devices need a mail app installed — use “Copy brief &amp;
+                address” and paste it into any mail app.
+              </p>
+            )}
           </div>
         ) : (
           <>
@@ -986,10 +1114,16 @@ export function InquiryWizard() {
                   Review &amp; submit.
                 </legend>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  This is the brief the studio will receive. Pressing submit opens your email
-                  app with it pre-filled — press send there and it&apos;s delivered. Nothing is
-                  stored on this site.
+                  This is the brief the studio will receive. Pressing submit{" "}
+                  {backendOk
+                    ? "stores it in the studio's inquiry system with a reference number."
+                    : "opens your email app with it pre-filled — press send there and it's delivered. Nothing is stored on this site."}
                 </p>
+                {submitError && (
+                  <p role="alert" className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs leading-relaxed text-red-500">
+                    {submitError}
+                  </p>
+                )}
                 <div className="mt-6">
                   <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-2xl border border-border bg-background/70 p-5 font-mono text-[11px] leading-relaxed text-foreground/85">
                     {composeBrief(brief)}
@@ -1005,7 +1139,15 @@ export function InquiryWizard() {
                       locked && "cursor-not-allowed opacity-70 hover:translate-y-0"
                     )}
                   >
-                    {locked ? "Opening your email app…" : "Send the brief"}
+                    {locked
+                      ? backendOk
+                        ? "Submitting…"
+                        : "Opening your email app…"
+                      : submitting
+                        ? "Submitting…"
+                        : backendOk
+                          ? "Submit the brief"
+                          : "Send the brief"}
                     <Mail className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <button

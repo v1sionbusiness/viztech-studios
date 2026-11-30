@@ -7,6 +7,7 @@ import { Navbar } from "@/components/site/navbar";
 import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/site/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
+import { WorkGallery } from "@/components/site/work-filter";
 import { TESTIMONIALS_NOTE, STUDIO_STATS } from "@/lib/site";
 import { PROJECTS } from "@/lib/projects";
 import { RELEASES, formatReleaseDate } from "@/lib/releases";
@@ -23,12 +24,6 @@ export const metadata: Metadata = {
     url: "/work/",
     images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Viztech Studios — selected work" }],
   },
-};
-
-const CATEGORY_LABELS: Record<string, string> = {
-  Application: "Applications",
-  Website: "Websites",
-  "E-commerce": "E-commerce",
 };
 
 /** Real fixes and improvements from the Aiserie Tracks release notes. */
@@ -63,105 +58,8 @@ export default function WorkPage() {
           lede="Three products in production right now. Each one has a case study written as a development record — and each claim on this page links to a live deployment, a public repository or a public release."
         />
 
-        {/* Category summary */}
-        <Reveal className="mx-auto mt-10 max-w-6xl">
-          <div className="flex flex-wrap gap-2">
-            {Object.entries(CATEGORY_LABELS).map(([key, label]) => {
-              const count = PROJECTS.filter((p) => p.category === key).length;
-              return (
-                <span
-                  key={key}
-                  className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground"
-                >
-                  {label}
-                  <span className="rounded-full bg-mint/10 px-1.5 py-0.5 font-mono text-[10px] text-mint">
-                    {count}
-                  </span>
-                </span>
-              );
-            })}
-          </div>
-        </Reveal>
-
-        {/* Project grid */}
-        <div className="mx-auto mt-10 max-w-6xl">
-          <div className="grid gap-6 md:grid-cols-2">
-            {PROJECTS.map((project, i) => (
-              <Reveal key={project.id} delay={i * 0.07} className={i === 0 ? "md:col-span-2" : ""}>
-                <article className="group h-full overflow-hidden rounded-3xl border border-border bg-card transition-all hover:-translate-y-1 hover:border-mint/40">
-                  <Link href={project.caseStudy} className="block">
-                    <div
-                      className={`relative overflow-hidden ${
-                        i === 0 ? "aspect-[21/9]" : "aspect-[16/10]"
-                      } bg-[#0b0d0f]`}
-                    >
-                      <img
-                        src={project.cover}
-                        alt={project.coverAlt}
-                        width={1200}
-                        height={700}
-                        loading={i === 0 ? "eager" : "lazy"}
-                        decoding="async"
-                        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-                      />
-                      <span className="absolute left-4 top-4 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85">
-                        {project.category}
-                      </span>
-                    </div>
-                  </Link>
-                  <div className="p-6 sm:p-7">
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs text-muted-foreground">{project.index}</span>
-                      <span className="h-px w-6 bg-border" />
-                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-mint">
-                        {project.kind}
-                      </span>
-                    </div>
-                    <h2 className="mt-3 text-2xl font-semibold tracking-tight">
-                      <Link href={project.caseStudy} className="transition-colors hover:text-mint">
-                        {project.title}
-                      </Link>
-                    </h2>
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                      {project.blurb}
-                    </p>
-                    <div className="mt-5 flex flex-wrap gap-1.5">
-                      {project.stack.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[10px] text-muted-foreground"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="mt-6 flex flex-wrap gap-2.5">
-                      <Link
-                        href={project.caseStudy}
-                        className="group/btn inline-flex items-center gap-2 rounded-full bg-primary px-4.5 py-2.5 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
-                      >
-                        Read the case study
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5" />
-                      </Link>
-                      {project.links.map((link) => (
-                        <a
-                          key={link.href}
-                          href={link.href}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="group/link inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-[13px] font-medium transition-colors hover:bg-accent"
-                        >
-                          {link.label}
-                          <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
+        {/* Filterable portfolio grid — categories show only when used */}
+        <WorkGallery projects={[...PROJECTS]} />
 
         {/* MADE, TESTED & IMPROVED */}
         <div className="mx-auto mt-24 max-w-6xl">

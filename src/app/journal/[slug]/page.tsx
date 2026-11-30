@@ -7,6 +7,7 @@ import { Footer } from "@/components/site/footer";
 import { Navbar } from "@/components/site/navbar";
 import { Reveal } from "@/components/site/reveal";
 import { POSTS, formatDate, getPost, getRelated } from "@/lib/journal";
+import { PROJECTS } from "@/lib/projects";
 
 type Params = { slug: string };
 
@@ -52,6 +53,9 @@ export default async function JournalPostPage({
   const post = getPost(slug);
   if (!post) notFound();
   const related = getRelated(slug);
+  const relatedProjects = (post.relatedProjects ?? [])
+    .map((id) => PROJECTS.find((p) => p.id === id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -125,6 +129,43 @@ export default async function JournalPostPage({
               </p>
             </div>
           </Reveal>
+
+          {relatedProjects.length > 0 && (
+            <Reveal className="mt-14">
+              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+                Projects this article is about
+              </p>
+              <div className="mt-5 grid gap-4">
+                {relatedProjects.map((project) => (
+                  <Link
+                    key={project.id}
+                    href={project.caseStudy}
+                    className="group flex items-center gap-4 rounded-2xl border border-border bg-card/50 p-4 transition-colors hover:bg-accent/60"
+                  >
+                    <img
+                      src={project.cover}
+                      alt={project.coverAlt}
+                      width={112}
+                      height={70}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-14 w-20 shrink-0 rounded-xl border border-border object-cover object-top"
+                    />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-sm font-semibold text-foreground">{project.title}</span>
+                      <span className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                        {project.kind}
+                      </span>
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-mint">
+                      Case study
+                      <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </Reveal>
+          )}
 
           {related.length > 0 && (
             <Reveal className="mt-14">

@@ -6,13 +6,23 @@
 //     (backend/portal-api) after a real server-side login
 
 export type PortalProjectStatus =
+  // Delivery phases (V3 data — still valid)
   | "discovery"
   | "planning"
   | "design"
   | "development"
   | "testing"
   | "launch"
-  | "support";
+  | "support"
+  // Business lifecycle (V4.0 — the spec statuses)
+  | "inquiry-received"
+  | "under-review"
+  | "proposal-sent"
+  | "approved"
+  | "in-development"
+  | "client-review"
+  | "completed"
+  | "archived";
 
 export type PortalMilestoneStatus = "done" | "current" | "next";
 export type PortalInvoiceStatus = "draft" | "sent" | "paid";
@@ -77,6 +87,7 @@ export type PortalData = {
 };
 
 export const PORTAL_PROJECT_STATUS_LABELS: Record<PortalProjectStatus, string> = {
+  // delivery phases
   discovery: "Discovery",
   planning: "Planning",
   design: "Design",
@@ -84,7 +95,24 @@ export const PORTAL_PROJECT_STATUS_LABELS: Record<PortalProjectStatus, string> =
   testing: "Testing",
   launch: "Launch",
   support: "Support",
+  // business lifecycle
+  "inquiry-received": "Inquiry received",
+  "under-review": "Under review",
+  "proposal-sent": "Proposal sent",
+  approved: "Approved",
+  "in-development": "In development",
+  "client-review": "Under review by client",
+  completed: "Completed",
+  archived: "Archived",
 };
+
+/** Safe label lookup — unknown values render readable instead of "undefined". */
+export function portalStatusLabel(status: string): string {
+  return (
+    PORTAL_PROJECT_STATUS_LABELS[status as PortalProjectStatus] ??
+    status.charAt(0).toUpperCase() + status.slice(1).replace(/-/g, " ")
+  );
+}
 
 export const PORTAL_INVOICE_STATUS_LABELS: Record<PortalInvoiceStatus, string> = {
   draft: "Draft",

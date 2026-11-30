@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
 import { cn } from "@/lib/utils";
 
 /**
@@ -44,16 +47,21 @@ export function LogoMark({ className }: { className?: string }) {
  * structure of the studio's logo.
  */
 export function Logo({ className }: { className?: string }) {
-  // Scrolls to the top without appending "#top" to the URL.
-  const scrollToTop = (event: React.MouseEvent) => {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+
+  // On the homepage the logo smooth-scrolls to the top; on every other page
+  // it navigates home normally — no preventDefault trap.
+  const handleClick = (event: React.MouseEvent) => {
+    if (!onHome) return;
     event.preventDefault();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
-    <a
+    <Link
       href="/"
-      onClick={scrollToTop}
+      onClick={handleClick}
       className={cn("group inline-flex items-center gap-3", className)}
       aria-label="Viztech Studios — home"
     >
@@ -67,6 +75,6 @@ export function Logo({ className }: { className?: string }) {
           Studios
         </span>
       </span>
-    </a>
+    </Link>
   );
 }

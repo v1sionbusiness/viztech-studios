@@ -8,7 +8,11 @@ export type Project = {
   id: string;
   index: string;
   kind: string;
-  category: "Application" | "Website" | "E-commerce";
+  category: "Application" | "Website" | "E-commerce" | "UI/UX Design" | "Experiment";
+  // How the project relates to the studio — displayed as a chip. Only set
+  // where the relationship is verifiable; client/commissioned work stays
+  // unlabelled rather than invented.
+  relation?: "product" | "product-website";
   title: string;
   blurb: string;
   stack: string[];
@@ -27,6 +31,7 @@ export const PROJECTS: Project[] = [
     index: "01",
     kind: "Personal finance app · Android APK · iOS PWA · Web",
     category: "Application",
+    relation: "product",
     title: "Aiserie Tracks",
     blurb:
       "A personal finance tracker that ships as a signed Android APK, an installable iPhone PWA and a web app. Jungle-green glassmorphism, 22 bank and e-wallet tiles, on-device receipt OCR, purchase detection, a privacy shield and a PIN lock — all data stays on the device.",
@@ -77,6 +82,7 @@ export const PROJECTS: Project[] = [
     index: "02",
     kind: "Marketing website · Product tour",
     category: "Website",
+    relation: "product-website",
     title: "Aiserie Tracks — Website",
     blurb:
       "The showroom for the app: a single-page product tour with the feature list, wallet catalogue, install guides and a one-click APK download pinned to a tagged release. Plain HTML, CSS and JavaScript — no build step, no dependencies, fully static.",

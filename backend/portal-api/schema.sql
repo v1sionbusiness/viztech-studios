@@ -20,4 +20,24 @@ CREATE TABLE IF NOT EXISTS sessions (
   created_at  TEXT NOT NULL
 );
 
+-- Project inquiries submitted by the public site wizard (V4.0).
+CREATE TABLE IF NOT EXISTS inquiries (
+  id           TEXT PRIMARY KEY,               -- VZ-INQ-XXXXXX
+  name         TEXT NOT NULL,
+  email        TEXT NOT NULL,
+  company      TEXT,
+  service      TEXT,
+  description  TEXT NOT NULL,
+  features     TEXT,
+  budget       TEXT,
+  timeline     TEXT,
+  ref_links    TEXT,
+  status       TEXT NOT NULL DEFAULT 'new',    -- new | read | quoted | approved | archived
+  notes        TEXT,
+  payload      TEXT NOT NULL DEFAULT '{}',     -- the full structured brief (JSON)
+  created_at   TEXT NOT NULL,
+  updated_at   TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_inquiries_status ON inquiries(status);
 CREATE INDEX IF NOT EXISTS idx_sessions_client ON sessions(client_id);

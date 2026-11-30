@@ -1,17 +1,25 @@
 /**
- * Viztech Studios — client portal API (Cloudflare Worker + D1).
+ * Viztech Studios — client portal + inquiry API (Cloudflare Worker + D1).
  *
- * A small, dependency-free backend that gives the client portal real accounts:
+ * A small, dependency-free backend that gives the client portal real accounts,
+ * the project wizard a real submission endpoint, and the admin dashboard the
+ * data behind both:
  *
- *   • Client login      POST   /api/auth/login      { email, password }
- *   • Client logout     POST   /api/auth/logout      (Bearer)
- *   • Fresh data        GET    /api/me               (Bearer)
+ *   • Client login      POST   /api/auth/login         { email, password }
+ *   • Client logout     POST   /api/auth/logout        (Bearer)
+ *   • Fresh data        GET    /api/me                 (Bearer)
  *   • Health check      GET    /api/health
- *   • Admin login       POST   /api/admin/login      { password }
- *   • List clients      GET    /api/admin/clients     (admin)
- *   • Create client     POST   /api/admin/clients     (admin)
- *   • Update client     PUT    /api/admin/clients/:id (admin)
- *   • Delete client     DELETE /api/admin/clients/:id (admin)
+ *   • Submit inquiry    POST   /api/inquiries          { brief fields }
+ *   • Admin login       POST   /api/admin/login        { password }
+ *   • Overview counts   GET    /api/admin/summary      (admin)
+ *   • List clients      GET    /api/admin/clients      (admin)
+ *   • Create client     POST   /api/admin/clients      (admin)
+ *   • Update client     PUT    /api/admin/clients/:id  (admin)
+ *   • Delete client     DELETE /api/admin/clients/:id  (admin)
+ *   • List inquiries    GET    /api/admin/inquiries    (admin, ?status=)
+ *   • Inquiry detail    GET    /api/admin/inquiries/:id (admin)
+ *   • Update inquiry    PUT    /api/admin/inquiries/:id (admin: status, notes)
+ *   • Delete inquiry    DELETE /api/admin/inquiries/:id (admin)
  *
  * Security model:
  *   • Passwords: PBKDF2-SHA256, 310,000 iterations, 16-byte random salt,
@@ -19,7 +27,7 @@
  *   • Sessions: 256-bit random bearer tokens; only their SHA-256 hash is
  *     stored; 7-day expiry; revoked on logout and password reset.
  *   • CORS: restricted to the origins listed in ALLOWED_ORIGINS.
- *   • Login rate limiting: best-effort per-isolate buckets (see README for
+ *   • Rate limiting: best-effort per-isolate buckets (see README for
  *     the production recommendation).
  */
 
@@ -192,7 +200,156 @@ async function deleteSession(env: Env, request: Request) {
 
 // ------------------------------------------------------------------- routes
 
+function newId(prefix: string, length = 6): string {
+  const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const rand = (n: number) =>
+    Array.from(crypto.getRandomValues(new Uint8Array(n)))
+      .map((b) => ALPHABET[b % ALPHABET.length])
+      .join("");
+  return `${prefix}${rand(length)}`;
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const INQUIRY_STATUSES = ["new", "read", "quoted", "approved", "archived"];
+
+function clip(value: unknown, max: number): string | null {
+  if (typeof value !== "string") return null;
+  const v = value.trim();
+  if (!v) return null;
+  return v.slice(0, max);
+}
+
+// ------------------------------------------------------------ inquiries (public)
+
+async function handleCreateInquiry(request: Request, env: Env): Promise<Response> {
+  if (!rateLimit(`inquiry:${clientKey(request)}`, 5, 10 * 60_000)) {
+    return json({ error: "Too many inquiries from this address. Try again later." }, 429);
+  }
+  const body = await readJson(request);
+  if (!body || typeof body !== "object") return json({ error: "Invalid JSON body." }, 400);
+
+  const name = clip(body.name, 120);
+  const email = clip(body.email, 200)?.toLowerCase();
+  const description = clip(body.description, 4000);
+  if (!name || !email || !EMAIL_RE.test(email)) {
+    return json({ error: "Fields required: name, email (valid address)." }, 400);
+  }
+  if (!description || description.length < 20) {
+    return json({ error: "Describe the project in at least 20 characters." }, 400);
+  }
+
+  const record = {
+    name,
+    email,
+    company: clip(body.company, 160),
+    service: clip(body.service, 60),
+    description,
+    features: clip(body.features, 2000),
+    budget: clip(body.budget, 120),
+    timeline: clip(body.timeline, 120),
+    ref_links: clip(body.refLinks ?? body.references, 1000),
+  };
+
+  const id = newId("VZ-INQ-");
+  const now = new Date().toISOString();
+  await env.DB.prepare(
+    `INSERT INTO inquiries (id, name, email, company, service, description, features, budget, timeline, ref_links, status, payload, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?)`,
+  )
+    .bind(
+      id,
+      record.name,
+      record.email,
+      record.company,
+      record.service,
+      record.description,
+      record.features,
+      record.budget,
+      record.timeline,
+      record.ref_links,
+      JSON.stringify({ ...record, honeypot: Boolean(body.trap) }),
+      now,
+      now,
+    )
+    .run();
+
+  return json({ id, reference: id, received: now }, 201);
+}
+
+// --------------------------------------------------- inquiries (admin, private)
+
+async function handleAdminListInquiries(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const status = url.searchParams.get("status");
+  let sql = "SELECT id, name, email, company, service, description, features, budget, timeline, ref_links, status, notes, created_at, updated_at FROM inquiries";
+  const binds: string[] = [];
+  if (status && INQUIRY_STATUSES.includes(status)) {
+    sql += " WHERE status = ?";
+    binds.push(status);
+  }
+  sql += " ORDER BY created_at DESC LIMIT 200";
+  const { results } = await env.DB.prepare(sql).bind(...binds).all();
+  return json({ inquiries: results || [] });
+}
+
+async function handleAdminGetInquiry(env: Env, id: string): Promise<Response> {
+  const row = await env.DB.prepare("SELECT * FROM inquiries WHERE id = ?").bind(id).first();
+  if (!row) return json({ error: "Inquiry not found." }, 404);
+  return json({ inquiry: row });
+}
+
+async function handleAdminUpdateInquiry(request: Request, env: Env, id: string): Promise<Response> {
+  const body = await readJson(request);
+  if (!body || typeof body !== "object") return json({ error: "Invalid JSON body." }, 400);
+  const inquiry = await env.DB.prepare("SELECT id FROM inquiries WHERE id = ?").bind(id).first();
+  if (!inquiry) return json({ error: "Inquiry not found." }, 404);
+  const now = new Date().toISOString();
+  if (typeof body.status === "string") {
+    if (!INQUIRY_STATUSES.includes(body.status)) {
+      return json({ error: `Status must be one of: ${INQUIRY_STATUSES.join(", ")}.` }, 400);
+    }
+    await env.DB.prepare("UPDATE inquiries SET status = ?, updated_at = ? WHERE id = ?")
+      .bind(body.status, now, id)
+      .run();
+  }
+  if (typeof body.notes === "string") {
+    await env.DB.prepare("UPDATE inquiries SET notes = ?, updated_at = ? WHERE id = ?")
+      .bind(body.notes.slice(0, 4000), now, id)
+      .run();
+  }
+  return json({ id, updated: now });
+}
+
+async function handleAdminDeleteInquiry(env: Env, id: string): Promise<Response> {
+  const inquiry = await env.DB.prepare("SELECT id FROM inquiries WHERE id = ?").bind(id).first();
+  if (!inquiry) return json({ error: "Inquiry not found." }, 404);
+  await env.DB.prepare("DELETE FROM inquiries WHERE id = ?").bind(id).run();
+  return json({ id, deleted: true });
+}
+
+async function handleAdminSummary(env: Env): Promise<Response> {
+  const clientsRow = await env.DB.prepare("SELECT COUNT(*) as n FROM clients").first();
+  const totalRow = await env.DB.prepare("SELECT COUNT(*) as n FROM inquiries").first();
+  const clients = clientsRow ? Number((clientsRow as Record<string, unknown>).n) : 0;
+  const total = totalRow ? Number((totalRow as Record<string, unknown>).n) : 0;
+  const byStatus: Record<string, number> = {};
+  const { results } = await env.DB.prepare(
+    "SELECT status, COUNT(*) as n FROM inquiries GROUP BY status",
+  ).all();
+  for (const row of results || []) {
+    const r = row as Record<string, unknown>;
+    byStatus[String(r.status)] = Number(r.n);
+  }
+  const recent = await env.DB.prepare(
+    "SELECT id, name, service, status, created_at FROM inquiries ORDER BY created_at DESC LIMIT 8",
+  ).all();
+  return json({
+    clients,
+    inquiries: { total, byStatus },
+    recentInquiries: recent.results || [],
+    generatedAt: new Date().toISOString(),
+  });
+}
 
 async function handleLogin(request: Request, env: Env): Promise<Response> {
   if (!rateLimit(`login:${clientKey(request)}`, 10, 60_000)) {
@@ -258,12 +415,7 @@ async function handleAdminCreateClient(request: Request, env: Env): Promise<Resp
   const saltHexStr = hex(salt);
   const passHash = await derivePasswordHash(password, saltHexStr, ITERATIONS);
 
-  const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  const rand = (n: number) =>
-    Array.from(crypto.getRandomValues(new Uint8Array(n)))
-      .map((b) => ALPHABET[b % ALPHABET.length])
-      .join("");
-  const id = `VZ-${rand(6)}`;
+  const id = newId("VZ-");
 
   const data = body.data && typeof body.data === "object" ? JSON.stringify(body.data) : "{}";
   const now = new Date().toISOString();
@@ -350,6 +502,9 @@ export default {
       if (path === "/api/admin/login" && method === "POST") {
         return corsJson(await withBody(handleAdminLogin, request, env));
       }
+      if (path === "/api/inquiries" && method === "POST") {
+        return corsJson(await withBody(handleCreateInquiry, request, env), 201);
+      }
 
       if (path === "/api/auth/logout" && method === "POST") {
         await deleteSession(env, request);
@@ -382,6 +537,22 @@ export default {
         }
         if (path === "/api/admin/clients" && method === "POST") {
           return corsJson(await withBody(handleAdminCreateClient, request, env), 201);
+        }
+        if (path === "/api/admin/summary" && method === "GET") {
+          return corsJson(await handleAdminSummary(env));
+        }
+        if (path === "/api/admin/inquiries" && method === "GET") {
+          return corsJson(await handleAdminListInquiries(request, env));
+        }
+        const inquiryMatch = path.match(/^\/api\/admin\/inquiries\/([A-Za-z0-9-]+)$/);
+        if (inquiryMatch && method === "GET") {
+          return corsJson(await handleAdminGetInquiry(env, inquiryMatch[1]));
+        }
+        if (inquiryMatch && method === "PUT") {
+          return corsJson(await withBody(handleAdminUpdateInquiry, request, env, inquiryMatch[1]));
+        }
+        if (inquiryMatch && method === "DELETE") {
+          return corsJson(await handleAdminDeleteInquiry(env, inquiryMatch[1]));
         }
         const match = path.match(/^\/api\/admin\/clients\/([A-Za-z0-9-]+)$/);
         if (match && method === "PUT") {

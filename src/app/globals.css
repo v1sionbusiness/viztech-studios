@@ -157,23 +157,23 @@
 }
 
 .dark {
-  --background: #050607;
+  --background: #0a0c0e;
   --foreground: #eef1f4;
-  --card: #0c0e10;
+  --card: #111417;
   --card-foreground: #eef1f4;
-  --popover: #0c0e10;
+  --popover: #111417;
   --popover-foreground: #eef1f4;
   --primary: #dfe4e8;
   --primary-foreground: #0b0d0f;
-  --secondary: #14171a;
+  --secondary: #171b1f;
   --secondary-foreground: #dfe4e8;
-  --muted: #131518;
-  --muted-foreground: #97a1ab;
-  --accent: #171b1f;
+  --muted: #15181c;
+  --muted-foreground: #9aa4ae;
+  --accent: #1a1e23;
   --accent-foreground: #eef1f4;
   --destructive: #f87171;
-  --border: rgba(238, 241, 244, 0.1);
-  --input: rgba(238, 241, 244, 0.14);
+  --border: rgba(238, 241, 244, 0.12);
+  --input: rgba(238, 241, 244, 0.16);
   --ring: #4cf31d;
   --chart-1: #4cf31d;
   --chart-2: #94a3b8;
@@ -190,6 +190,36 @@
   --color-accent-ink: var(--accent-ink);
   --color-silver: var(--muted-foreground);
   --font-display: var(--font-instrument-serif);
+}
+
+/* Chrome — brushed-metal treatment for the largest display headings.
+   A quiet silver sweep, derived from each theme's own greys. */
+:root {
+  --chrome-hi: #171a1e;
+  --chrome-lo: #5d666f;
+}
+.dark {
+  --chrome-hi: #f4f6f8;
+  --chrome-lo: #8b949e;
+}
+
+.chrome-text {
+  background-image: linear-gradient(
+    105deg,
+    var(--chrome-hi) 0%,
+    var(--chrome-lo) 48%,
+    var(--chrome-hi) 82%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome-text {
+    background-image: none;
+    color: var(--foreground);
+  }
 }
 
 /* Scrollbar */

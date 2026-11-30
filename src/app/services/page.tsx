@@ -61,7 +61,12 @@ export default function ServicesPage() {
                         {service.eyebrow}
                       </p>
                       <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                        {service.title}
+                        <Link
+                          href={`/services/${service.slug}/`}
+                          className="transition-colors hover:text-mint"
+                        >
+                          {service.title}
+                        </Link>
                       </h2>
                     </div>
                     <span className="ml-auto rounded-2xl border border-mint/25 bg-mint/5 px-5 py-2.5 text-right">
@@ -170,8 +175,15 @@ export default function ServicesPage() {
                     </p>
                     <div className="flex flex-wrap gap-3">
                       <Link
-                        href={`/start/?service=${service.slug}`}
+                        href={`/services/${service.slug}/`}
                         className="group inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
+                      >
+                        Open the full service page
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </Link>
+                      <Link
+                        href={`/start/?service=${service.slug}`}
+                        className="group inline-flex h-10 items-center gap-2 rounded-full bg-mint px-5 text-sm font-semibold text-accent-ink transition-transform hover:-translate-y-0.5"
                       >
                         Request a quotation
                         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

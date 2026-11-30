@@ -33,7 +33,10 @@ export const metadata: Metadata = {
 export default function ProductsPage() {
   const flagship = FLAGSHIP_VERSION;
   const productJournal = getSortedPosts().filter(
-    (p) => p.slug.startsWith("aiserie") || p.category === "Product Updates"
+    (p) =>
+      p.slug.startsWith("aiserie") ||
+      p.category === "Product Releases" ||
+      p.relatedProjects?.includes("aiserie-app")
   );
 
   return (

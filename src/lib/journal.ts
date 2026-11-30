@@ -1,5 +1,6 @@
 // Studio Journal — dated, real entries only.
-// Categories: Development · Product Updates · Studio News · Design · Technology
+// Categories (V4.0): Development Updates · Product Releases · Studio News ·
+// Technical Articles · Project Stories · Tutorials & Insights.
 // Publishing a new article = adding one object to POSTS. No page redesign needed.
 // Never add fictional events or backdated announcements.
 
@@ -12,21 +13,31 @@ export type JournalPost = {
   slug: string;
   title: string;
   date: string; // ISO date — the actual publication date
-  category: "Development" | "Product Updates" | "Studio News" | "Design" | "Technology";
+  category:
+    | "Development Updates"
+    | "Product Releases"
+    | "Studio News"
+    | "Technical Articles"
+    | "Project Stories"
+    | "Tutorials & Insights";
   excerpt: string;
   cover: string;
   coverAlt: string;
   minutes: number;
   sections: JournalSection[];
+  // Portfolio project ids this article is genuinely about — rendered as
+  // links on the article page. Only set where the relation is real.
+  relatedProjects?: string[];
 };
 
 export const JOURNAL_CATEGORIES = [
   "All",
-  "Development",
-  "Product Updates",
+  "Development Updates",
+  "Product Releases",
   "Studio News",
-  "Design",
-  "Technology",
+  "Technical Articles",
+  "Project Stories",
+  "Tutorials & Insights",
 ] as const;
 
 export const POSTS: JournalPost[] = [
@@ -34,7 +45,7 @@ export const POSTS: JournalPost[] = [
     slug: "client-portal-live",
     title: "The client portal is live: real logins, encrypted project pages",
     date: "2026-11-29",
-    category: "Product Updates",
+    category: "Product Releases",
     excerpt:
       "The portal we have been previewing honestly for two versions now exists: invited clients sign in with an Access ID and code, and their project page — encrypted with AES-256-GCM — opens only in their browser. A full account backend is included for when it is needed.",
     cover: "/screenshots/portal-live.jpg",
@@ -160,7 +171,7 @@ export const POSTS: JournalPost[] = [
     slug: "inquiry-wizard-without-backend",
     title: "Shipping a real inquiry form when you have no backend",
     date: "2026-11-29",
-    category: "Development",
+    category: "Development Updates",
     excerpt:
       "This site is a static export — there is no server to accept a form POST. Here is how the seven-step quotation wizard still delivers real inquiries without storing, faking or leaking anything.",
     cover: "/screenshots/site-3-0-wizard.jpg",
@@ -197,12 +208,13 @@ export const POSTS: JournalPost[] = [
     slug: "aiserie-tracks-v4-5-0",
     title: "Aiserie Tracks v4.5.0 — the bottom rail, the Ledger A and a calmer launch",
     date: "2026-11-28",
-    category: "Product Updates",
+    category: "Product Releases",
     excerpt:
       "A repair-and-craft update: the tab rail can no longer lose a stacking fight on Android, the icon is redrawn as the Ledger A, and the whole launch sequence now looks finished on every platform.",
     cover: "/screenshots/aiserie-app-wallets.jpg",
     coverAlt: "Aiserie Tracks wallets screen with the official GCash card",
     minutes: 4,
+    relatedProjects: ["aiserie-app"],
     sections: [
       {
         paragraphs: [
@@ -242,12 +254,13 @@ export const POSTS: JournalPost[] = [
     slug: "indulge-playas-club-notes",
     title: "Building Indulge Playas Club: a storefront designed for drop day",
     date: "2026-11-29",
-    category: "Development",
+    category: "Project Stories",
     excerpt:
       "Why IPC's storefront is hand-built HTML instead of a commerce platform, how IPC Pay's QR checkout works, and what a black-and-white brand has to do with any of it.",
     cover: "/screenshots/ipc-hero.jpg",
     coverAlt: "Indulge Playas Club storefront hero in black and white",
     minutes: 5,
+    relatedProjects: ["ipc"],
     sections: [
       {
         paragraphs: [

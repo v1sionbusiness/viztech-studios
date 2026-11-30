@@ -25,11 +25,12 @@ import {
   formatPortalAmount,
   formatPortalDate,
   milestoneProgress,
+  portalStatusLabel,
   PORTAL_INVOICE_STATUS_LABELS,
-  PORTAL_PROJECT_STATUS_LABELS,
   type PortalData,
   type PortalProject,
 } from "@/lib/portal-data";
+import { EmailActions } from "@/components/site/email-actions";
 import { cn } from "@/lib/utils";
 
 type Mode = "checking" | "code" | "api";
@@ -89,7 +90,7 @@ function ProjectCard({ project }: { project: PortalProject }) {
             </p>
           )}
         </div>
-        <StatusChip tone="lime">{PORTAL_PROJECT_STATUS_LABELS[project.status]}</StatusChip>
+        <StatusChip tone="lime">{portalStatusLabel(project.status)}</StatusChip>
       </div>
 
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
@@ -503,6 +504,33 @@ function Dashboard({
           </ol>
         </section>
       )}
+
+      {/* feedback & revision requests (V4.0) — email transport, stated as such */}
+      <section aria-label="Feedback and support" className="mt-10">
+        <h3 className="font-mono text-[11px] uppercase tracking-[0.24em] text-mint">
+          Feedback &amp; revision requests
+        </h3>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          Request a change, flag a problem or send feedback on anything above. The request goes
+          straight to the studio as a structured email — it is not stored on this page.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <EmailActions
+            size="sm"
+            subject={`Revision request — ${data.id}${data.projects[0] ? ` · ${data.projects[0].name}` : ""}`}
+            body={[
+              "Hi Viztech Studios,",
+              "",
+              `Project: ${data.id}${data.projects[0] ? ` (${data.projects[0].name})` : ""}`,
+              "Requested change:",
+              "- ",
+              "Reason / context:",
+              "",
+              "Thanks!",
+            ].join("\n")}
+          />
+        </div>
+      </section>
 
       <p className="mt-10 flex items-start gap-2 rounded-2xl border border-border bg-card/40 p-5 text-xs leading-relaxed text-muted-foreground">
         <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint" aria-hidden="true" />

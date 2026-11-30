@@ -6,11 +6,21 @@ import { SectionHeading } from "@/components/site/section-heading";
 import { Reveal } from "@/components/site/reveal";
 import { EmailActions } from "@/components/site/email-actions";
 import { FOUNDER } from "@/lib/founder";
+import { PROCESS_STAGES } from "@/lib/process-stages";
 import { PROJECTS } from "@/lib/projects";
 import { FLAGSHIP_VERSION } from "@/lib/products";
 import { SERVICES } from "@/lib/services";
+import { STUDIO, STUDIO_PRINCIPLES, TESTIMONIALS_NOTE } from "@/lib/site";
 
 const SERVICE_ICONS = { Globe, Smartphone, PenTool } as const;
+
+function stageSlug(title: string) {
+  return title
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
 /* ------------------------------------------------------------------ */
 /* 2. Selected work                                                    */
@@ -18,7 +28,7 @@ const SERVICE_ICONS = { Globe, Smartphone, PenTool } as const;
 
 export function SelectedWork() {
   return (
-    <section id="work" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
+    <section id="work" className="scroll-mt-24 px-5 py-16 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           align="between"
@@ -27,7 +37,7 @@ export function SelectedWork() {
           copy="Three products in production right now. Each one has a full case study written as a development record — the objective, the challenge, the approach and the result."
         />
 
-        <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {PROJECTS.map((project, i) => (
             <Reveal key={project.id} delay={i * 0.08}>
               <Link
@@ -72,7 +82,7 @@ export function SelectedWork() {
           ))}
         </div>
 
-        <Reveal delay={0.15} className="mt-10 text-center">
+        <Reveal delay={0.15} className="mt-8 text-center">
           <Link
             href="/work/"
             className="group inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-6 text-sm font-semibold transition-colors hover:bg-accent"
@@ -87,26 +97,26 @@ export function SelectedWork() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. What we do                                                       */
+/* 3. Services overview                                                */
 /* ------------------------------------------------------------------ */
 
 export function WhatWeDo() {
   return (
-    <section id="services" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
+    <section id="services" className="scroll-mt-24 border-y border-border bg-card/30 px-5 py-16 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="What we do"
+          eyebrow="Services"
           title="Three disciplines, one team."
           copy="Application development, website development and UI/UX design — scoped, designed, engineered and shipped by the same hands. Starting prices are indicative; every project gets a fixed written quote."
         />
 
-        <div className="mt-14 grid gap-6 lg:grid-cols-3">
+        <div className="mt-12 grid gap-6 lg:grid-cols-3">
           {SERVICES.map((service, i) => {
             const Icon = SERVICE_ICONS[service.icon];
             return (
               <Reveal key={service.slug} delay={i * 0.08}>
                 <Link
-                  href={`/services/#${service.slug}`}
+                  href={`/services/${service.slug}/`}
                   className="group flex h-full flex-col rounded-3xl border border-border bg-card p-7 transition-all hover:-translate-y-1 hover:border-mint/40"
                 >
                   <div className="flex items-center justify-between">
@@ -150,22 +160,113 @@ export function WhatWeDo() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 4. Built by Viztech                                                 */
+/* 4. What makes Viztech different                                     */
+/* ------------------------------------------------------------------ */
+
+export function WhyViztech() {
+  return (
+    <section id="difference" className="scroll-mt-24 px-5 py-16 sm:px-8 sm:py-20">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading
+          align="between"
+          eyebrow="What makes Viztech different"
+          title="Small on purpose."
+          accentTitle="Built to last."
+          copy="Four principles run through everything the studio ships — for its own products and for client work. None of them are slogans; each one shows up in the work."
+        />
+
+        <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-border bg-border sm:grid-cols-2">
+          {STUDIO_PRINCIPLES.map((principle, i) => (
+            <Reveal key={principle.title} delay={i * 0.05}>
+              <div className="flex h-full flex-col gap-2 bg-card p-7">
+                <div className="flex items-baseline gap-3">
+                  <span className="font-mono text-xs text-mint">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="text-base font-semibold tracking-tight">{principle.title}</h3>
+                </div>
+                <p className="text-sm leading-relaxed text-muted-foreground">{principle.body}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Development process — compact strip                              */
+/* ------------------------------------------------------------------ */
+
+export function ProcessStrip() {
+  return (
+    <section id="process" className="scroll-mt-24 border-y border-border bg-card/30 px-5 py-16 sm:px-8 sm:py-20">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading
+          align="between"
+          eyebrow="Development process"
+          title="Eight stages,"
+          accentTitle="stated plainly."
+          copy="Every project runs the same path, and every stage says what happens, what you get and what it costs. No mystery between 'yes' and launch."
+        />
+
+        <Reveal className="mt-12">
+          <ol className="grid gap-px overflow-hidden rounded-3xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+            {PROCESS_STAGES.map((stage) => (
+              <li key={stage.step} className="bg-card">
+                <Link
+                  href={`/process/#${stageSlug(stage.title)}`}
+                  className="group flex h-full flex-col p-5 transition-colors hover:bg-accent/60"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-xs text-mint">{stage.step}</span>
+                    <span className="h-px flex-1 bg-border" />
+                  </div>
+                  <h3 className="mt-3 text-[15px] font-semibold tracking-tight">{stage.title}</h3>
+                  <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
+                    {stage.summary}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+
+        <Reveal delay={0.1} className="mt-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="text-sm text-muted-foreground">
+              Timelines, payment points and support terms — all on the process page.
+            </p>
+            <Link
+              href="/process/"
+              className="group inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold transition-colors hover:bg-accent"
+            >
+              Open the full process
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Built by Viztech                                                 */
 /* ------------------------------------------------------------------ */
 
 export function BuiltByViztech() {
   const flagship = FLAGSHIP_VERSION;
   return (
-    <section id="products" className="scroll-mt-24 border-y border-border bg-card/40 px-5 py-20 sm:px-8 sm:py-28">
+    <section id="products" className="scroll-mt-24 px-5 py-16 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           align="between"
-          eyebrow="Built by Viztech"
+          eyebrow="Products built by Viztech"
           title="We build our own products."
           copy="Aiserie Tracks is a Viztech product — designed, engineered, released and maintained by the studio, in production across Android, iOS and web."
         />
 
-        <Reveal className="mt-14">
+        <Reveal className="mt-12">
           <div className="grid items-center gap-10 rounded-[32px] border border-border bg-card p-7 sm:p-10 lg:grid-cols-12">
             <div className="grid grid-cols-2 gap-4 lg:col-span-5">
               <PhoneFrame
@@ -255,12 +356,12 @@ export function BuiltByViztech() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 5. The founder                                                      */
+/* 7. The founder                                                      */
 /* ------------------------------------------------------------------ */
 
 export function FounderStrip() {
   return (
-    <section id="founder" className="scroll-mt-24 border-y border-border bg-card/40 px-5 py-16 sm:px-8 sm:py-20">
+    <section id="founder" className="scroll-mt-24 border-y border-border bg-card/30 px-5 py-16 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <Link
@@ -310,12 +411,75 @@ export function FounderStrip() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. Start a project                                                  */
+/* 8. Clients & partnerships                                           */
+/* ------------------------------------------------------------------ */
+
+export function ClientsPartners() {
+  const cards = [
+    {
+      eyebrow: "For clients",
+      title: "A project workspace, not a black box",
+      body: "Active clients get a private portal: live status, milestones, deliverables, announcements and invoice records — access issued when work begins, revocable in a minute.",
+      href: "/portal/",
+      cta: "See the client portal",
+    },
+    {
+      eyebrow: "For businesses & brands",
+      title: "Partnerships, stated up front",
+      body: "Collaboration on products, brands and technical builds is welcome — what Viztech partners on, how proposals are evaluated and how to reach the studio are all on one page.",
+      href: "/partnerships/",
+      cta: "Open partnerships",
+    },
+  ];
+
+  return (
+    <section id="partners" className="scroll-mt-24 px-5 py-16 sm:px-8 sm:py-20">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading
+          eyebrow="Clients & partnerships"
+          title="Built for working together."
+          copy="How clients stay informed during a build, and how businesses collaborate with the studio afterwards."
+        />
+
+        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          {cards.map((card, i) => (
+            <Reveal key={card.href} delay={i * 0.08}>
+              <Link
+                href={card.href}
+                className="group flex h-full flex-col rounded-3xl border border-border bg-card p-7 transition-all hover:-translate-y-1 hover:border-mint/40"
+              >
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-mint">
+                  {card.eyebrow}
+                </p>
+                <h3 className="mt-3 text-lg font-semibold tracking-tight">{card.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{card.body}</p>
+                <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-medium text-mint">
+                  {card.cta}
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal delay={0.15} className="mt-6">
+          <p className="rounded-2xl border border-dashed border-border bg-card/60 p-5 text-xs leading-relaxed text-muted-foreground">
+            <span className="font-semibold text-foreground">About testimonials: </span>
+            {TESTIMONIALS_NOTE.body}
+          </p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 9. Start a project                                                  */
 /* ------------------------------------------------------------------ */
 
 export function StartAProject() {
   return (
-    <section id="contact" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
+    <section id="contact" className="scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24">
       <Reveal className="mx-auto max-w-6xl">
         <div className="relative overflow-hidden rounded-[32px] border border-border bg-card px-6 py-12 sm:px-10 sm:py-16">
           <div className="relative mx-auto max-w-3xl text-center">
@@ -349,6 +513,9 @@ export function StartAProject() {
             <div className="mt-6 flex justify-center">
               <EmailActions size="sm" subject="Project inquiry for Viztech Studios" />
             </div>
+            <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              {STUDIO.name} · {STUDIO.site.replace("https://", "")}
+            </p>
           </div>
         </div>
       </Reveal>

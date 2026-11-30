@@ -12,7 +12,7 @@ export type InsideEntry = {
   detail: string;
   image: string;
   imageAlt: string;
-  tag: "Pipeline" | "Releases" | "Code" | "Testing" | "Interfaces" | "Websites";
+  tag: "Pipeline" | "Releases" | "Code" | "Build" | "Testing" | "Interfaces" | "Websites";
   tall?: boolean;
 };
 
