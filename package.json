@@ -14,7 +14,9 @@
     "fetch:releases": "node scripts/fetch-releases.mjs",
     "portal:new": "node scripts/portal-new.mjs",
     "portal:build": "node scripts/portal-build.mjs",
-    "build:pages": "node scripts/fetch-releases.mjs && BUILD_TARGET=static next build"
+    "build:pages": "node scripts/fetch-releases.mjs && BUILD_TARGET=static next build",
+    "api": "node backend/render-api/server.mjs",
+    "api:watch": "node --watch backend/render-api/server.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.3",
@@ -22,6 +24,7 @@
     "clsx": "^2.1.1",
     "framer-motion": "^12.23.2",
     "lucide-react": "^0.525.0",
+    "mongodb": "^6.16.0",
     "next": "^16.1.1",
     "next-themes": "^0.4.6",
     "react": "^19.0.0",

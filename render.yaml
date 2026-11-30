@@ -1,0 +1,32 @@
+# Render Blueprint — Viztech Studios
+#
+# Deploys the whole studio as ONE web service:
+#   build:  static Next.js export (out/) via `npm run build:pages`
+#   start:  the Node backend (backend/render-api) serves that export
+#           plus the studio API (/api/*) backed by MongoDB Atlas.
+#
+# Deploy: Render dashboard → New + → Blueprint → pick this repository.
+# Render asks you to fill in the two secret variables (MONGODB_URI,
+# ADMIN_PASSWORD) — see RENDER-SETUP.md for the full walkthrough.
+
+services:
+  - type: web
+    name: viztech-studios
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build:pages
+    startCommand: node backend/render-api/server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_DB
+        value: viztech
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: MONGODB_URI
+        sync: false   # paste your Atlas connection string (secret)
+      - key: ADMIN_PASSWORD
+        sync: false   # the studio admin password (secret)
+      - key: ALLOWED_ORIGINS
+        sync: false   # optional, only needed if the API is called cross-origin

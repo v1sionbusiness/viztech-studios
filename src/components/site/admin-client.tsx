@@ -13,7 +13,7 @@ import {
   Users,
 } from "lucide-react";
 
-import { PORTAL_API_URL } from "@/lib/portal-config";
+import { apiDisplayUrl, PORTAL_API_URL, probePortalApi } from "@/lib/portal-config";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
@@ -94,8 +94,11 @@ function StatusPill({ status }: { status: string }) {
 /* ------------------------------------------------------------------ */
 
 export function AdminDashboard() {
-  const [apiBase, setApiBase] = useState<string>(PORTAL_API_URL);
+  // Runtime probe: the studio API lives on this origin on Render (or wherever
+  // NEXT_PUBLIC_PORTAL_API_URL points). null = still checking.
+  const [backendOk, setBackendOk] = useState<boolean | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [adminUser, setAdminUser] = useState("admin");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [authing, setAuthing] = useState(false);
@@ -125,6 +128,17 @@ export function AdminDashboard() {
     }
   }, []);
 
+  // Probe the studio backend once; resolves false fast when it isn't reachable.
+  useEffect(() => {
+    let alive = true;
+    probePortalApi().then(({ ok }) => {
+      if (alive) setBackendOk(ok);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   const authedFetch = useCallback(
     async (path: string, init?: RequestInit) => {
       const res = await fetch(`${PORTAL_API_URL}${path}`, {
@@ -151,7 +165,7 @@ export function AdminDashboard() {
   );
 
   const loadAll = useCallback(async () => {
-    if (!token || !PORTAL_API_URL) return;
+    if (!token) return;
     setBusy(true);
     setLoadError(null);
     try {
@@ -171,8 +185,8 @@ export function AdminDashboard() {
   }, [authedFetch, token]);
 
   useEffect(() => {
-    if (token && PORTAL_API_URL) void loadAll();
-  }, [token, loadAll]);
+    if (token && backendOk) void loadAll();
+  }, [token, backendOk, loadAll]);
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
@@ -182,7 +196,7 @@ export function AdminDashboard() {
       const res = await fetch(`${PORTAL_API_URL}/api/admin/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ username: adminUser.trim() || undefined, password }),
         cache: "no-store",
       });
       const data = (await res.json().catch(() => ({}))) as { token?: string; error?: string };
@@ -198,7 +212,7 @@ export function AdminDashboard() {
   }
 
   function signOut() {
-    if (token && PORTAL_API_URL) {
+    if (token) {
       void fetch(`${PORTAL_API_URL}/api/auth/logout`, {
         method: "POST",
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -281,9 +295,20 @@ export function AdminDashboard() {
     }
   }
 
-  /* ---------------- Not configured — honest setup panel ---------------- */
+  /* ---------------- Backend unreachable — honest setup panel ---------------- */
 
-  if (!PORTAL_API_URL) {
+  if (backendOk === null) {
+    return (
+      <div className="mx-auto max-w-md rounded-3xl border border-border bg-card/60 p-8" aria-busy="true">
+        <div className="flex items-center gap-3 text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          <p className="text-sm">Checking the studio backend…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (backendOk === false) {
     return (
       <div className="mx-auto max-w-3xl">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-mint">Studio admin</p>
@@ -292,26 +317,30 @@ export function AdminDashboard() {
         </h1>
         <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
           The admin dashboard is real software, but it manages live data — inquiries and client
-          accounts — and this deployment has no API URL configured, so there is nothing to show
-          yet. No demo data is displayed here on purpose: everything this dashboard will show
-          comes from the studio&apos;s own backend once it is deployed.
+          accounts — and no studio API answered the health probe at this address, so there is
+          nothing to show yet. No demo data is displayed here on purpose: everything this dashboard
+          shows comes from the studio&apos;s own backend once it is connected.
         </p>
 
         <Card className="mt-8">
-          <h2 className="text-lg font-semibold tracking-tight">Setup — about ten minutes, free tier</h2>
+          <h2 className="text-lg font-semibold tracking-tight">Setup — about ten minutes</h2>
           <ol className="mt-5 space-y-4">
             {[
               {
-                step: "Deploy the companion API",
-                body: "cd backend/portal-api → npx wrangler login → npx wrangler d1 create viztech-portal → paste the database_id into wrangler.toml → npx wrangler d1 execute viztech-portal --remote --file=schema.sql → npx wrangler secret put ADMIN_PASSWORD → npx wrangler deploy",
+                step: "Create the MongoDB Atlas database",
+                body: "Create a free M0 cluster → Database Access: add a database user → Network Access: allow 0.0.0.0/0 (Render has no fixed outbound IP on the free tier) → copy the connection string mongodb+srv://…",
               },
               {
-                step: "Connect the site to it",
-                body: "Set NEXT_PUBLIC_PORTAL_API_URL to the worker URL (e.g. https://viztech-portal-api.<subdomain>.workers.dev) as a build variable in the GitHub Actions workflow (or src/lib/portal-config.ts), then push — the site rebuilds with it.",
+                step: "Deploy the studio backend",
+                body: "Render → New → Blueprint (reads render.yaml from this repository), or a plain Web Service: build command `npm install && npm run build:pages`, start command `node backend/render-api/server.mjs`.",
+              },
+              {
+                step: "Set the environment variables on Render",
+                body: "MONGODB_URI (the Atlas connection string), ADMIN_USERNAME (the admin username, default admin), ADMIN_PASSWORD (the studio admin password). Render redeploys automatically.",
               },
               {
                 step: "Sign in here",
-                body: "Return to /admin/ — the same ADMIN_PASSWORD secret you set in step 1 unlocks the dashboard.",
+                body: "Reload this page — /api/health now reports a connected database and the sign-in form appears.",
               },
             ].map((item, i) => (
               <li key={item.step} className="flex gap-3">
@@ -328,10 +357,11 @@ export function AdminDashboard() {
             ))}
           </ol>
           <p className="mt-6 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
-            Environment variables required by the backend: <span className="font-mono">ADMIN_PASSWORD</span>{" "}
-            (secret), <span className="font-mono">ALLOWED_ORIGINS</span> (already defaulted to this
-            domain in wrangler.toml), and a D1 database binding named{" "}
-            <span className="font-mono">DB</span>. Nothing sensitive is stored in this frontend.
+            Environment variables used by the backend: <span className="font-mono">MONGODB_URI</span>{" "}
+            (secret), <span className="font-mono">ADMIN_USERNAME</span>,{" "}
+            <span className="font-mono">ADMIN_PASSWORD</span> (secret),{" "}
+            <span className="font-mono">MONGODB_DB</span> (optional, defaults to viztech). Nothing
+            sensitive is stored in this frontend.
           </p>
         </Card>
 
@@ -373,6 +403,20 @@ export function AdminDashboard() {
         </p>
         <form onSubmit={signIn} className="mt-8 space-y-4">
           <div>
+            <label htmlFor="admin-user" className="text-sm font-medium text-foreground/90">
+              Admin username
+            </label>
+            <input
+              id="admin-user"
+              type="text"
+              autoComplete="username"
+              spellCheck={false}
+              value={adminUser}
+              onChange={(e) => setAdminUser(e.target.value)}
+              className="mt-2 h-12 w-full rounded-2xl border border-border bg-card px-4 font-mono text-sm outline-none transition-colors focus:border-mint/50"
+            />
+          </div>
+          <div>
             <label htmlFor="admin-password" className="text-sm font-medium text-foreground/90">
               Admin password
             </label>
@@ -404,7 +448,7 @@ export function AdminDashboard() {
           </button>
         </form>
         <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-          Connected to <span className="font-mono">{PORTAL_API_URL.replace(/^https?:\/\//, "")}</span>.
+          Connected to <span className="font-mono">{apiDisplayUrl()}</span>.
         </p>
       </div>
     );

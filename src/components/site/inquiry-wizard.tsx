@@ -387,20 +387,20 @@ export function InquiryWizard() {
   const [locked, setLocked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [draftFound, setDraftFound] = useState(false);
-  // V4.0: when the companion backend is deployed and configured, the brief is
-  // stored server-side and gets a real reference number. When it is not, the
-  // brief is delivered through the visitor's own email app — and the page
-  // says exactly that. No mode ever pretends to be the other.
-  const [backendOk, setBackendOk] = useState<boolean | null>(Boolean(PORTAL_API_URL) ? null : false);
+  // V4.0: when the studio backend is reachable (same-origin on Render, or a
+  // configured URL), the brief is stored server-side and gets a real reference
+  // number. When it is not, the brief is delivered through the visitor's own
+  // email app — and the page says exactly that. No mode ever pretends to be
+  // the other.
+  const [backendOk, setBackendOk] = useState<boolean | null>(null);
   const [serverRef, setServerRef] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Probe the companion backend once; resolves false fast when it isn't deployed.
+  // Probe the studio backend once; resolves false fast when it isn't reachable.
   useEffect(() => {
-    if (!PORTAL_API_URL) return;
     let alive = true;
     probePortalApi().then(({ ok }) => {
       if (alive) setBackendOk(ok);
@@ -558,7 +558,6 @@ export function InquiryWizard() {
   }
 
   async function submitToBackend(): Promise<string | null> {
-    if (!PORTAL_API_URL) return null;
     const res = await fetch(`${PORTAL_API_URL}/api/inquiries`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -614,9 +613,9 @@ export function InquiryWizard() {
 
     setSubmitError(null);
 
-    // Path 1 — backend configured: store the inquiry server-side with a real
+    // Path 1 — backend reachable: store the inquiry server-side with a real
     // reference number. Falls back to email delivery on any failure.
-    if (backendOk && PORTAL_API_URL) {
+    if (backendOk) {
       setSubmitting(true);
       try {
         const reference = await submitToBackend();

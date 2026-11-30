@@ -1,25 +1,24 @@
-// Client portal runtime configuration.
+// Studio API runtime configuration.
 //
-// The portal ships in two modes and the page picks automatically:
+// The site talks to one backend URL, resolved as follows:
 //
-//  1. Access-code mode (default on GitHub Pages): per-client data files are
-//     published encrypted (AES-256-GCM, key derived from the client's access
-//     code) and decrypt in the browser. No server needed — see portal/README.md.
+//  1. NEXT_PUBLIC_PORTAL_API_URL (build variable) — use this only when the
+//     API runs on a different origin (for example the legacy Cloudflare
+//     Worker in backend/portal-api).
+//  2. Empty (the default) — the API is expected on the same origin. This is
+//     how the production deployment on Render works: the Node backend in
+//     backend/render-api serves both the static site and /api/*, backed by
+//     MongoDB Atlas.
 //
-//  2. Account mode: once the companion backend (backend/portal-api — a small
-//     Cloudflare Worker with a D1 database) is deployed, set its URL here (or
-//     as the NEXT_PUBLIC_PORTAL_API_URL build variable) and the login switches
-//     to real per-client accounts with server-side sessions.
-//
-// Leave empty to stay in access-code mode.
+// Every consumer probes /api/health first and falls back to its honest
+// no-backend mode when the probe fails — nothing is ever simulated.
 
 export const PORTAL_API_URL = (process.env.NEXT_PUBLIC_PORTAL_API_URL ?? "").trim();
 
-/** Probe the companion backend once; resolves false fast when it isn't deployed. */
+/** Probe the studio backend once; resolves false fast when it isn't there. */
 export async function probePortalApi(
   timeoutMs = 2500,
 ): Promise<{ ok: boolean; url: string }> {
-  if (!PORTAL_API_URL) return { ok: false, url: "" };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -27,10 +26,19 @@ export async function probePortalApi(
       signal: controller.signal,
       cache: "no-store",
     });
-    return { ok: res.ok, url: PORTAL_API_URL };
+    if (!res.ok) return { ok: false, url: PORTAL_API_URL };
+    // The backend reports its own database state; a backend without a
+    // reachable MongoDB is not enough for account mode or inquiry storage.
+    const body = (await res.json().catch(() => null)) as { db?: boolean } | null;
+    return { ok: Boolean(body?.db), url: PORTAL_API_URL };
   } catch {
     return { ok: false, url: PORTAL_API_URL };
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Short label for "where the API is" in UI copy. */
+export function apiDisplayUrl(): string {
+  return PORTAL_API_URL || "this site's own backend (same origin)";
 }

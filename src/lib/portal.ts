@@ -85,6 +85,6 @@ export const PORTAL_STATUS = {
   ],
   accountMode: {
     title: "A full account backend is included",
-    body: "The repository also ships a small companion backend (a Cloudflare Worker with a D1 database) that upgrades the portal to per-client accounts with server-side sessions. When it is deployed, the login on this page switches to account mode automatically — same data, real authenticated sessions. Until then, access-code mode is not a mock: it is the working portal.",
+    body: "The studio also runs a small backend (a Node API on Render backed by MongoDB Atlas, in backend/render-api) that upgrades the portal to per-client accounts with server-side sessions. When that backend is connected, the login on this page switches to account mode automatically — same data, real authenticated sessions. Until then, access-code mode is not a mock: it is the working portal.",
   },
 } as const;
