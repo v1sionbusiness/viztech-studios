@@ -1,5 +1,20 @@
 # Render + MongoDB Atlas — step-by-step setup (English)
 
+## FIX THIS FIRST — 502 errors come from old GitHub Pages DNS records
+
+If the domain ever resolves to the old GitHub Pages IPs
+(`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`)
+**in addition to** Render's `216.24.57.1`, visitors randomly get the stale
+GitHub Pages copy, the Render site, or a 502 — browsers pick an IP at random.
+
+**Fix (Namecheap → Advanced DNS):** delete the four `185.199.x.x` A records,
+keep only `216.24.57.1` for the apex and the `www` CNAME to
+`viztech-studios.onrender.com`. Then verify with `dig viztechstudios.online`
+that only Render's IP remains, and switch the GitHub Pages deployment off
+(repo → Settings → Pages → None, or delete `.github/workflows/deploy-pages.yml`).
+
+---
+
 This connects your studio site to MongoDB Atlas through the small Node backend
 that runs inside your Render service. One service serves **both** the website
 and the API.
@@ -152,6 +167,18 @@ channel. They sign in at `/portal/`.
 (`new → read → quoted → approved → archived`), keep internal notes, delete
 when cleaned up.
 
+**Manage client projects (V4.0):**
+`/admin/ → Projects` — pick a client and edit exactly what they see in the
+portal: projects with milestones (`done / current / next` — progress is
+computed from them), deliverable links, announcements, invoice records and
+delivery history. **Save & publish** pushes it live for that client
+instantly. Clients only ever see their own data.
+
+**Answer client feedback (V4.0):**
+`/admin/ → Feedback` — revision requests, approvals and questions submitted
+through the portal (each with a `VZ-FB-…` reference). Work them
+`open → acknowledged → resolved`; the client sees the status in their portal.
+
 **Inquiry emails:** the backend stores briefs in Atlas and shows them in the
 dashboard — it does not send notification emails (no mail credentials are
 configured, and nothing is simulated). If you want email alerts later, add a
@@ -163,6 +190,7 @@ free provider (e.g. Resend free tier) — ask and it can be wired in.
 
 | Symptom | Cause → Fix |
 | --- | --- |
+| Site randomly shows old content / 502 errors | DNS still includes the old GitHub Pages IPs. Delete the four `185.199.x.x` A records in Namecheap (see the top of this guide). |
 | `/api/health` returns 404 | The service is still running an old deploy. Click **Manual Deploy → Deploy latest commit**. |
 | `db: false`, `dbError: "MONGODB_URI is not set."` | The env var is missing or has a typo in its key. Re-check **Environment**. |
 | `db: false`, `dbError: "...unreachable..."` | Atlas can't be reached: check Network Access allows `0.0.0.0/0`, and check the password in the URI (URL-encode `@ # ! %` etc.). |
