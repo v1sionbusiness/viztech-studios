@@ -9,16 +9,21 @@
  *   • Logout            POST   /api/auth/logout        (Bearer)
  *   • Fresh data        GET    /api/me                 (Bearer)
  *   • Submit inquiry    POST   /api/inquiries          { brief fields }
+ *   • Portal feedback   POST   /api/portal/feedback    (Bearer client) { type, subject, message, projectId? }
+ *   • My feedback       GET    /api/portal/feedback    (Bearer client)
  *   • Admin login       POST   /api/admin/login        { username?, password }
  *   • Overview counts   GET    /api/admin/summary      (admin)
  *   • List clients      GET    /api/admin/clients      (admin)
  *   • Create client     POST   /api/admin/clients      (admin)
+ *   • Client detail     GET    /api/admin/clients/:id  (admin — full doc incl. portal data)
  *   • Update client     PUT    /api/admin/clients/:id  (admin)
  *   • Delete client     DELETE /api/admin/clients/:id  (admin)
  *   • List inquiries    GET    /api/admin/inquiries    (admin, ?status=)
  *   • Inquiry detail    GET    /api/admin/inquiries/:id (admin)
  *   • Update inquiry    PUT    /api/admin/inquiries/:id (admin: status, notes)
  *   • Delete inquiry    DELETE /api/admin/inquiries/:id (admin)
+ *   • List feedback     GET    /api/admin/feedback     (admin, ?status=)
+ *   • Update feedback   PUT    /api/admin/feedback/:id (admin: status)
  */
 
 import {
@@ -38,6 +43,8 @@ import { databaseConfigured, databaseName, getDb } from "./db.mjs";
 const MAX_BODY_BYTES = 256 * 1024;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INQUIRY_STATUSES = ["new", "read", "quoted", "approved", "archived"];
+const FEEDBACK_TYPES = ["revision", "approval", "question"];
+const FEEDBACK_STATUSES = ["open", "acknowledged", "resolved"];
 
 // ----------------------------------------------------------------- utilities
 
@@ -245,6 +252,120 @@ export async function handleMe(req, res) {
   }
 }
 
+// ------------------------------------------------------- portal feedback
+// Clients persist revision requests / approvals / questions instead of
+// relying on email only. Requires a client bearer session.
+
+function clipOrNull(value, max) {
+  return clip(value, max);
+}
+
+export async function handlePortalFeedbackCreate(req, res, _params, body) {
+  try {
+    if (!databaseConfigured()) return notConfigured(res, "The database (MONGODB_URI)");
+    if (!rateLimit(`feedback:${clientIp(req)}`, 10, 10 * 60_000)) {
+      return json(res, { error: "Too many requests. Try again later." }, 429);
+    }
+    const { sessions, clients, feedback } = await getDb();
+    const session = await getSession({ sessions }, req);
+    if (!session || session.role !== "client") {
+      return json(res, { error: "Sign in to your client portal first." }, 401);
+    }
+    if (!body || typeof body !== "object") return json(res, { error: "Invalid JSON body." }, 400);
+
+    const type = typeof body.type === "string" ? body.type.trim() : "";
+    if (!FEEDBACK_TYPES.includes(type)) {
+      return json(res, { error: `Type must be one of: ${FEEDBACK_TYPES.join(", ")}.` }, 400);
+    }
+    const message = clip(body.message, 2000);
+    if (!message || message.length < 10) {
+      return json(res, { error: "Describe the request in at least 10 characters." }, 400);
+    }
+    const record = {
+      client_id: session.clientId,
+      type,
+      subject: clipOrNull(body.subject, 160),
+      project_id: clipOrNull(body.projectId, 60),
+      message,
+    };
+    const id = newId("VZ-FB-");
+    const now = new Date().toISOString();
+    await feedback.insertOne({ _id: id, ...record, status: "open", created_at: now, updated_at: now });
+    const client = await clients.findOne({ id: session.clientId }, { projection: { name: 1, email: 1 } });
+    console.log(`[feedback] ${id} (${type}) from ${client?.email || session.clientId}`);
+    return json(res, { id, reference: id, type, status: "open", received: now }, 201);
+  } catch (err) {
+    return dbDown(res, err);
+  }
+}
+
+export async function handlePortalFeedbackList(req, res) {
+  try {
+    if (!databaseConfigured()) return notConfigured(res, "The database (MONGODB_URI)");
+    const { sessions, feedback } = await getDb();
+    const session = await getSession({ sessions }, req);
+    if (!session || session.role !== "client") {
+      return json(res, { error: "Sign in to your client portal first." }, 401);
+    }
+    const rows = await feedback
+      .find({ client_id: session.clientId }, { projection: { client_id: 0 } })
+      .sort({ created_at: -1 })
+      .limit(50)
+      .toArray();
+    return json(res, { feedback: rows.map(({ _id, ...rest }) => ({ ...rest, id: String(_id) })) });
+  } catch (err) {
+    return dbDown(res, err);
+  }
+}
+
+// --------------------------------------------------------------- admin: feedback
+
+export async function handleAdminListFeedback(req, res, _params, _body, query) {
+  try {
+    const { feedback, clients } = await getDb();
+    const filter = {};
+    if (query.get("status") && FEEDBACK_STATUSES.includes(query.get("status"))) {
+      filter.status = query.get("status");
+    }
+    const rows = await feedback
+      .find(filter, { projection: {} })
+      .sort({ created_at: -1 })
+      .limit(200)
+      .toArray();
+    // Attach the client's name/email for the dashboard (one cheap query).
+    const clientIds = [...new Set(rows.map((r) => String(r.client_id)))];
+    const clientDocs = clientIds.length
+      ? await clients.find({ id: { $in: clientIds } }, { projection: { id: 1, name: 1, email: 1 } }).toArray()
+      : [];
+    const byId = new Map(clientDocs.map((c) => [String(c.id), { name: c.name, email: c.email }]));
+    return json(res, {
+      feedback: rows.map(({ _id, ...rest }) => ({
+        ...rest,
+        id: String(_id),
+        client: byId.get(String(rest.client_id)) || null,
+      })),
+    });
+  } catch (err) {
+    return dbDown(res, err);
+  }
+}
+
+export async function handleAdminUpdateFeedback(res, id, body) {
+  try {
+    const { feedback } = await getDb();
+    const status = typeof body?.status === "string" ? body.status.trim() : "";
+    if (!FEEDBACK_STATUSES.includes(status)) {
+      return json(res, { error: `Status must be one of: ${FEEDBACK_STATUSES.join(", ")}.` }, 400);
+    }
+    const now = new Date().toISOString();
+    const result = await feedback.updateOne({ _id: id }, { $set: { status, updated_at: now } });
+    if (result.matchedCount === 0) return json(res, { error: "Feedback not found." }, 404);
+    return json(res, { id, status, updated: now });
+  } catch (err) {
+    return dbDown(res, err);
+  }
+}
+
 // ------------------------------------------------------------------- admin login
 
 export async function handleAdminLogin(req, res, _params, body) {
@@ -424,6 +545,26 @@ export async function handleAdminCreateClient(_req, res, _params, body, _query) 
     return json(res, { id, email, name, created: now }, 201);
   } catch (err) {
     if (err?.code === 11000) return json(res, { error: "A client with that email already exists." }, 409);
+    return dbDown(res, err);
+  }
+}
+
+export async function handleAdminGetClient(res, id) {
+  try {
+    const { clients } = await getDb();
+    const client = await clients.findOne({ id });
+    if (!client) return json(res, { error: "Client not found." }, 404);
+    return json(res, {
+      client: {
+        id: client.id,
+        email: client.email,
+        name: client.name,
+        created_at: client.created_at,
+        updated_at: client.updated_at,
+        data: client.data && typeof client.data === "object" ? client.data : {},
+      },
+    });
+  } catch (err) {
     return dbDown(res, err);
   }
 }

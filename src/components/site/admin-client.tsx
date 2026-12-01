@@ -5,11 +5,15 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown,
+  FolderKanban,
   Inbox,
   KeyRound,
   LayoutDashboard,
   Loader2,
   Lock,
+  MessageSquare,
+  Plus,
+  Trash2,
   Users,
 } from "lucide-react";
 
@@ -45,6 +49,51 @@ type ClientRow = {
   updated_at: string;
 };
 
+type ClientDetail = ClientRow & { data: Record<string, unknown> };
+
+type PortalMilestone = { title: string; status: string; date?: string; note?: string };
+type PortalDeliverable = { title: string; date?: string; url?: string; note?: string };
+type PortalInvoice = {
+  number: string;
+  date: string;
+  amount: number;
+  currency: string;
+  status: string;
+  note?: string;
+};
+type PortalAnnouncement = { date: string; title: string; body: string };
+type PortalHistoryEntry = { date: string; event: string };
+type PortalProject = {
+  id: string;
+  name: string;
+  status: string;
+  progress?: number;
+  summary: string;
+  stack?: string[];
+  updated?: string;
+  milestones: PortalMilestone[];
+  deliverables: PortalDeliverable[];
+};
+type PortalDataDraft = Record<string, unknown> & {
+  projects: PortalProject[];
+  announcements: PortalAnnouncement[];
+  invoices: PortalInvoice[];
+  history: PortalHistoryEntry[];
+};
+
+type FeedbackRow = {
+  id: string;
+  client_id: string;
+  type: "revision" | "approval" | "question";
+  subject: string | null;
+  project_id: string | null;
+  message: string;
+  status: "open" | "acknowledged" | "resolved";
+  created_at: string;
+  updated_at: string;
+  client: { name?: string; email?: string } | null;
+};
+
 type Summary = {
   clients: number;
   inquiries: { total: number; byStatus: Record<string, number> };
@@ -53,6 +102,25 @@ type Summary = {
 };
 
 const INQUIRY_STATUSES = ["new", "read", "quoted", "approved", "archived"] as const;
+
+const PORTAL_PROJECT_STATUSES = [
+  "inquiry-received",
+  "under-review",
+  "proposal-sent",
+  "approved",
+  "in-development",
+  "client-review",
+  "completed",
+  "archived",
+] as const;
+const MILESTONE_STATUSES = ["done", "current", "next"] as const;
+const INVOICE_STATUSES = ["draft", "sent", "paid"] as const;
+const FEEDBACK_STATUSES = ["open", "acknowledged", "resolved"] as const;
+const FEEDBACK_TYPE_LABELS: Record<string, string> = {
+  revision: "Revision request",
+  approval: "Client approval",
+  question: "Question",
+};
 
 const TOKEN_KEY = "vz-admin-token";
 
@@ -103,10 +171,11 @@ export function AdminDashboard() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [authing, setAuthing] = useState(false);
 
-  const [tab, setTab] = useState<"overview" | "inquiries" | "clients">("overview");
+  const [tab, setTab] = useState<"overview" | "inquiries" | "clients" | "projects" | "feedback">("overview");
   const [summary, setSummary] = useState<Summary | null>(null);
   const [inquiries, setInquiries] = useState<Inquiry[] | null>(null);
   const [clients, setClients] = useState<ClientRow[] | null>(null);
+  const [feedback, setFeedback] = useState<FeedbackRow[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -117,6 +186,14 @@ export function AdminDashboard() {
   const [newData, setNewData] = useState("");
   const [clientMsg, setClientMsg] = useState<string | null>(null);
   const [clientErr, setClientErr] = useState<string | null>(null);
+
+  // Projects tab — structured portal-data editor
+  const [projectClientId, setProjectClientId] = useState("");
+  const [clientDraft, setClientDraft] = useState<PortalDataDraft | null>(null);
+  const [clientSnapshot, setClientSnapshot] = useState<string>("");
+  const [clientLoading, setClientLoading] = useState(false);
+  const [projectMsg, setProjectMsg] = useState<string | null>(null);
+  const [projectErr, setProjectErr] = useState<string | null>(null);
 
   // Restore a live session from this tab's sessionStorage.
   useEffect(() => {
@@ -169,14 +246,16 @@ export function AdminDashboard() {
     setBusy(true);
     setLoadError(null);
     try {
-      const [s, i, c] = await Promise.all([
+      const [s, i, c, f] = await Promise.all([
         authedFetch("/api/admin/summary") as Promise<Summary>,
         authedFetch("/api/admin/inquiries") as Promise<{ inquiries: Inquiry[] }>,
         authedFetch("/api/admin/clients") as Promise<{ clients: ClientRow[] }>,
+        authedFetch("/api/admin/feedback") as Promise<{ feedback: FeedbackRow[] }>,
       ]);
       setSummary(s);
       setInquiries(i.inquiries);
       setClients(c.clients);
+      setFeedback(f.feedback);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : "Failed to load dashboard data.");
     } finally {
@@ -222,6 +301,7 @@ export function AdminDashboard() {
     setSummary(null);
     setInquiries(null);
     setClients(null);
+    setFeedback(null);
     try {
       window.sessionStorage.removeItem(TOKEN_KEY);
     } catch {
@@ -255,6 +335,230 @@ export function AdminDashboard() {
       void loadAll();
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : "Delete failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /* ------------- Portal feedback (client revision requests / approvals) ------------- */
+
+  async function updateFeedbackStatus(id: string, status: string) {
+    setBusy(true);
+    try {
+      await authedFetch(`/api/admin/feedback/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({ status }),
+      });
+      setFeedback((list) => (list ? list.map((f) => (f.id === id ? { ...f, status } as FeedbackRow : f)) : list));
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : "Update failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /* ------------- Projects tab — structured portal-data editor ------------- */
+
+  function normalizePortalData(raw: Record<string, unknown>): PortalDataDraft {
+    const d = (raw ?? {}) as Partial<PortalDataDraft>;
+    return {
+      ...raw,
+      projects: Array.isArray(d.projects) ? (d.projects as PortalProject[]) : [],
+      announcements: Array.isArray(d.announcements) ? (d.announcements as PortalAnnouncement[]) : [],
+      invoices: Array.isArray(d.invoices) ? (d.invoices as PortalInvoice[]) : [],
+      history: Array.isArray(d.history) ? (d.history as PortalHistoryEntry[]) : [],
+    } as PortalDataDraft;
+  }
+
+  async function loadClientData(id: string) {
+    setProjectClientId(id);
+    setClientDraft(null);
+    setProjectMsg(null);
+    setProjectErr(null);
+    if (!id) return;
+    setClientLoading(true);
+    try {
+      const res = (await authedFetch(`/api/admin/clients/${id}`)) as { client: ClientDetail };
+      const draft = normalizePortalData(res.client.data ?? {});
+      setClientDraft(draft);
+      setClientSnapshot(JSON.stringify(draft));
+    } catch (err) {
+      setProjectErr(err instanceof Error ? err.message : "Failed to load client data.");
+    } finally {
+      setClientLoading(false);
+    }
+  }
+
+  const clientDirty = clientDraft !== null && JSON.stringify(clientDraft) !== clientSnapshot;
+
+  function patchProject(pi: number, patch: Partial<PortalProject>) {
+    setClientDraft((d) =>
+      d ? { ...d, projects: d.projects.map((p, i) => (i === pi ? { ...p, ...patch } : p)) } : d,
+    );
+  }
+
+  function addProject() {
+    setClientDraft((d) => {
+      if (!d) return d;
+      const n = d.projects.length + 1;
+      return {
+        ...d,
+        projects: [
+          ...d.projects,
+          {
+            id: `p-${Math.random().toString(36).slice(2, 8)}`,
+            name: `New project ${n}`,
+            status: "inquiry-received",
+            summary: "",
+            milestones: [],
+            deliverables: [],
+          },
+        ],
+      };
+    });
+  }
+
+  function removeProject(pi: number) {
+    setClientDraft((d) => (d ? { ...d, projects: d.projects.filter((_, i) => i !== pi) } : d));
+  }
+
+  function patchMilestone(pi: number, mi: number, patch: Partial<PortalMilestone>) {
+    setClientDraft((d) =>
+      d
+        ? {
+            ...d,
+            projects: d.projects.map((p, i) =>
+              i === pi ? { ...p, milestones: p.milestones.map((m, j) => (j === mi ? { ...m, ...patch } : m)) } : p,
+            ),
+          }
+        : d,
+    );
+  }
+
+  function addMilestone(pi: number) {
+    setClientDraft((d) =>
+      d
+        ? {
+            ...d,
+            projects: d.projects.map((p, i) =>
+              i === pi
+                ? { ...p, milestones: [...p.milestones, { title: "New milestone", status: "next", date: "", note: "" }] }
+                : p,
+            ),
+          }
+        : d,
+    );
+  }
+
+  function removeMilestone(pi: number, mi: number) {
+    setClientDraft((d) =>
+      d
+        ? {
+            ...d,
+            projects: d.projects.map((p, i) =>
+              i === pi ? { ...p, milestones: p.milestones.filter((_, j) => j !== mi) } : p,
+            ),
+          }
+        : d,
+    );
+  }
+
+  function patchDeliverable(pi: number, di: number, patch: Partial<PortalDeliverable>) {
+    setClientDraft((d) =>
+      d
+        ? {
+            ...d,
+            projects: d.projects.map((p, i) =>
+              i === pi ? { ...p, deliverables: p.deliverables.map((x, j) => (j === di ? { ...x, ...patch } : x)) } : p,
+            ),
+          }
+        : d,
+    );
+  }
+
+  function addDeliverable(pi: number) {
+    setClientDraft((d) =>
+      d
+        ? {
+            ...d,
+            projects: d.projects.map((p, i) =>
+              i === pi
+                ? { ...p, deliverables: [...p.deliverables, { title: "New deliverable", date: "", url: "", note: "" }] }
+                : p,
+            ),
+          }
+        : d,
+    );
+  }
+
+  function removeDeliverable(pi: number, di: number) {
+    setClientDraft((d) =>
+      d
+        ? {
+            ...d,
+            projects: d.projects.map((p, i) =>
+              i === pi ? { ...p, deliverables: p.deliverables.filter((_, j) => j !== di) } : p,
+            ),
+          }
+        : d,
+    );
+  }
+
+  function patchListItem<K extends "announcements" | "invoices" | "history">(
+    key: K,
+    index: number,
+    patch: Partial<PortalDataDraft[K][number]>,
+  ) {
+    setClientDraft((d) => {
+      if (!d) return d;
+      const list = d[key] as Record<string, unknown>[];
+      return { ...d, [key]: list.map((item, i) => (i === index ? { ...item, ...patch } : item)) } as PortalDataDraft;
+    });
+  }
+
+  function addListItem(key: "announcements" | "invoices" | "history") {
+    setClientDraft((d) => {
+      if (!d) return d;
+      if (key === "announcements") {
+        return { ...d, announcements: [...d.announcements, { date: "", title: "New announcement", body: "" }] };
+      }
+      if (key === "invoices") {
+        return {
+          ...d,
+          invoices: [
+            ...d.invoices,
+            { number: `INV-${new Date().getFullYear()}-`, date: "", amount: 0, currency: "PHP", status: "draft", note: "" },
+          ],
+        };
+      }
+      return { ...d, history: [...d.history, { date: "", event: "New entry" }] };
+    });
+  }
+
+  function removeListItem(key: "announcements" | "invoices" | "history", index: number) {
+    setClientDraft((d) => {
+      if (!d) return d;
+      if (key === "announcements") return { ...d, announcements: d.announcements.filter((_, i) => i !== index) };
+      if (key === "invoices") return { ...d, invoices: d.invoices.filter((_, i) => i !== index) };
+      return { ...d, history: d.history.filter((_, i) => i !== index) };
+    });
+  }
+
+  async function saveClientData() {
+    if (!projectClientId || !clientDraft) return;
+    setBusy(true);
+    setProjectMsg(null);
+    setProjectErr(null);
+    try {
+      await authedFetch(`/api/admin/clients/${projectClientId}`, {
+        method: "PUT",
+        body: JSON.stringify({ data: clientDraft }),
+      });
+      setClientSnapshot(JSON.stringify(clientDraft));
+      setProjectMsg("Saved — the client sees this data the next time they open the portal.");
+      void loadAll();
+    } catch (err) {
+      setProjectErr(err instanceof Error ? err.message : "Save failed.");
     } finally {
       setBusy(false);
     }
@@ -483,6 +787,8 @@ export function AdminDashboard() {
             { key: "overview", label: "Overview", icon: LayoutDashboard },
             { key: "inquiries", label: "Inquiries", icon: Inbox },
             { key: "clients", label: "Clients", icon: Users },
+            { key: "projects", label: "Projects", icon: FolderKanban },
+            { key: "feedback", label: "Feedback", icon: MessageSquare },
           ] as const
         ).map(({ key, label, icon: Icon }) => (
           <button
@@ -747,6 +1053,530 @@ export function AdminDashboard() {
               </ul>
             )}
           </Card>
+        </div>
+      )}
+
+      {/* PROJECTS */}
+      {tab === "projects" && (
+        <div className="mt-8 space-y-6">
+          <Card>
+            <h2 className="text-base font-semibold tracking-tight">Client projects &amp; portal data</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Pick a client and manage what they see in their portal: projects with milestones and
+              progress, deliverable links, announcements and invoice records. Saving publishes to
+              that client&apos;s portal — clients only ever see their own data.
+            </p>
+            <label className="mt-5 block text-xs font-medium text-muted-foreground">
+              Client
+              <select
+                value={projectClientId}
+                onChange={(e) => void loadClientData(e.target.value)}
+                className="mt-1.5 block h-11 w-full max-w-xl rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+              >
+                <option value="">Select a client…</option>
+                {(clients ?? []).map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} — {c.email} ({c.id})
+                  </option>
+                ))}
+              </select>
+            </label>
+            {projectErr && (
+              <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-500">
+                {projectErr}
+              </p>
+            )}
+            {projectMsg && (
+              <p className="mt-4 rounded-xl border border-mint/30 bg-mint/10 p-3 text-xs text-foreground/90">
+                {projectMsg}
+              </p>
+            )}
+          </Card>
+
+          {clientLoading && <p className="text-sm text-muted-foreground">Loading client data…</p>}
+
+          {clientDraft && (
+            <>
+              {clientDraft.projects.map((p, pi) => (
+                <Card key={p.id || pi} className="space-y-5">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <label className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">
+                      Project ID (also referenced by feedback)
+                      <input
+                        value={p.id}
+                        onChange={(e) => patchProject(pi, { id: e.target.value })}
+                        className="mt-1.5 block h-10 w-full rounded-xl border border-border bg-background px-3 font-mono text-sm text-foreground outline-none focus:border-mint/50"
+                        aria-label="Project ID"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => removeProject(pi)}
+                      className="inline-flex h-10 items-center gap-2 rounded-xl border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-red-500/40 hover:text-red-500"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Remove project
+                    </button>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="text-xs font-medium text-muted-foreground">
+                      Project name
+                      <input
+                        value={p.name}
+                        onChange={(e) => patchProject(pi, { name: e.target.value })}
+                        className="mt-1.5 block h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                      />
+                    </label>
+                    <label className="text-xs font-medium text-muted-foreground">
+                      Status (portal lifecycle)
+                      <select
+                        value={p.status}
+                        onChange={(e) => patchProject(pi, { status: e.target.value })}
+                        className="mt-1.5 block h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                      >
+                        {PORTAL_PROJECT_STATUSES.map((s) => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="text-xs font-medium text-muted-foreground">
+                      Progress % override — leave empty to compute from milestones
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={p.progress ?? ""}
+                        onChange={(e) =>
+                          patchProject(pi, { progress: e.target.value === "" ? undefined : Number(e.target.value) })
+                        }
+                        className="mt-1.5 block h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                      />
+                    </label>
+                    <label className="text-xs font-medium text-muted-foreground">
+                      Last updated
+                      <input
+                        type="date"
+                        value={p.updated ?? ""}
+                        onChange={(e) => patchProject(pi, { updated: e.target.value })}
+                        className="mt-1.5 block h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                      />
+                    </label>
+                  </div>
+
+                  <label className="block text-xs font-medium text-muted-foreground">
+                    Summary (client-visible)
+                    <textarea
+                      rows={2}
+                      value={p.summary}
+                      onChange={(e) => patchProject(pi, { summary: e.target.value })}
+                      className="mt-1.5 block w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-mint/50"
+                    />
+                  </label>
+
+                  <label className="block text-xs font-medium text-muted-foreground">
+                    Stack (comma-separated)
+                    <input
+                      value={(p.stack ?? []).join(", ")}
+                      onChange={(e) =>
+                        patchProject(pi, { stack: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })
+                      }
+                      className="mt-1.5 block h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                      placeholder="Next.js, TypeScript, Tailwind CSS"
+                    />
+                  </label>
+
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-semibold text-foreground/90">Milestones</p>
+                      <button
+                        type="button"
+                        onClick={() => addMilestone(pi)}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        Milestone
+                      </button>
+                    </div>
+                    {p.milestones.length === 0 && (
+                      <p className="mt-2 rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
+                        No milestones yet. Progress is computed from milestones marked “done”.
+                      </p>
+                    )}
+                    {p.milestones.map((m, mi) => (
+                      <div key={mi} className="mt-3 grid gap-3 rounded-2xl border border-border bg-background/40 p-4">
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <input
+                            value={m.title}
+                            onChange={(e) => patchMilestone(pi, mi, { title: e.target.value })}
+                            className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                            aria-label="Milestone title"
+                          />
+                          <select
+                            value={m.status}
+                            onChange={(e) => patchMilestone(pi, mi, { status: e.target.value })}
+                            className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                            aria-label="Milestone status"
+                          >
+                            {MILESTONE_STATUSES.map((s) => (
+                              <option key={s} value={s}>{s}</option>
+                            ))}
+                          </select>
+                          <input
+                            type="date"
+                            value={m.date ?? ""}
+                            onChange={(e) => patchMilestone(pi, mi, { date: e.target.value })}
+                            className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                            aria-label="Milestone date"
+                          />
+                          <input
+                            value={m.note ?? ""}
+                            onChange={(e) => patchMilestone(pi, mi, { note: e.target.value })}
+                            className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                            placeholder="Note (optional)"
+                            aria-label="Milestone note"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeMilestone(pi, mi)}
+                          className="justify-self-start text-xs font-medium text-muted-foreground underline-offset-2 hover:text-red-500 hover:underline"
+                        >
+                          Remove milestone
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-semibold text-foreground/90">Deliverables</p>
+                      <button
+                        type="button"
+                        onClick={() => addDeliverable(pi)}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        Deliverable
+                      </button>
+                    </div>
+                    {p.deliverables.length === 0 && (
+                      <p className="mt-2 rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
+                        No deliverables yet. Add links (staging builds, Drive, Figma, APKs) the client can download.
+                      </p>
+                    )}
+                    {p.deliverables.map((d, di) => (
+                      <div key={di} className="mt-3 grid gap-3 rounded-2xl border border-border bg-background/40 p-4">
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <input
+                            value={d.title}
+                            onChange={(e) => patchDeliverable(pi, di, { title: e.target.value })}
+                            className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                            placeholder="Title"
+                            aria-label="Deliverable title"
+                          />
+                          <input
+                            value={d.url ?? ""}
+                            onChange={(e) => patchDeliverable(pi, di, { url: e.target.value })}
+                            className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                            placeholder="https://… (download link)"
+                            aria-label="Deliverable URL"
+                          />
+                          <input
+                            type="date"
+                            value={d.date ?? ""}
+                            onChange={(e) => patchDeliverable(pi, di, { date: e.target.value })}
+                            className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                            aria-label="Deliverable date"
+                          />
+                          <input
+                            value={d.note ?? ""}
+                            onChange={(e) => patchDeliverable(pi, di, { note: e.target.value })}
+                            className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                            placeholder="Note (optional)"
+                            aria-label="Deliverable note"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeDeliverable(pi, di)}
+                          className="justify-self-start text-xs font-medium text-muted-foreground underline-offset-2 hover:text-red-500 hover:underline"
+                        >
+                          Remove deliverable
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              ))}
+
+              <button
+                type="button"
+                onClick={addProject}
+                className="flex w-full items-center justify-center gap-2 rounded-3xl border border-dashed border-border bg-card/40 p-6 text-sm font-semibold text-muted-foreground transition-colors hover:border-mint/40 hover:text-foreground"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Add a project
+              </button>
+
+              <Card>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-semibold tracking-tight">Project announcements</h2>
+                  <button
+                    type="button"
+                    onClick={() => addListItem("announcements")}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Announcement
+                  </button>
+                </div>
+                {clientDraft.announcements.length === 0 && (
+                  <p className="mt-2 rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
+                    Post project updates the client sees at the top of their portal.
+                  </p>
+                )}
+                {clientDraft.announcements.map((a, i) => (
+                  <div key={i} className="mt-3 rounded-2xl border border-border bg-background/40 p-4">
+                    <div className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-center">
+                      <input
+                        type="date"
+                        value={a.date}
+                        onChange={(e) => patchListItem("announcements", i, { date: e.target.value })}
+                        className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                        aria-label="Announcement date"
+                      />
+                      <input
+                        value={a.title}
+                        onChange={(e) => patchListItem("announcements", i, { title: e.target.value })}
+                        className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                        aria-label="Announcement title"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeListItem("announcements", i)}
+                        className="justify-self-start text-xs font-medium text-muted-foreground underline-offset-2 hover:text-red-500 hover:underline sm:justify-self-end"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={a.body}
+                      onChange={(e) => patchListItem("announcements", i, { body: e.target.value })}
+                      className="mt-3 block w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-mint/50"
+                      placeholder="What changed, what is next…"
+                      aria-label="Announcement body"
+                    />
+                  </div>
+                ))}
+              </Card>
+
+              <Card>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-semibold tracking-tight">Invoice records</h2>
+                  <button
+                    type="button"
+                    onClick={() => addListItem("invoices")}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Invoice
+                  </button>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  Records only — payments are settled directly with the studio; the portal shows
+                  these as reference.
+                </p>
+                {clientDraft.invoices.map((v, i) => (
+                  <div key={i} className="mt-3 rounded-2xl border border-border bg-background/40 p-4">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <input
+                        value={v.number}
+                        onChange={(e) => patchListItem("invoices", i, { number: e.target.value })}
+                        className="h-10 rounded-xl border border-border bg-background px-3 font-mono text-sm text-foreground outline-none focus:border-mint/50"
+                        placeholder="INV-2026-001"
+                        aria-label="Invoice number"
+                      />
+                      <input
+                        type="date"
+                        value={v.date}
+                        onChange={(e) => patchListItem("invoices", i, { date: e.target.value })}
+                        className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                        aria-label="Invoice date"
+                      />
+                      <input
+                        type="number"
+                        min={0}
+                        value={v.amount}
+                        onChange={(e) => patchListItem("invoices", i, { amount: Number(e.target.value) || 0 })}
+                        className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                        placeholder="Amount"
+                        aria-label="Invoice amount"
+                      />
+                      <div className="grid grid-cols-2 gap-3">
+                        <input
+                          value={v.currency}
+                          onChange={(e) => patchListItem("invoices", i, { currency: e.target.value })}
+                          className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                          placeholder="PHP"
+                          aria-label="Currency"
+                        />
+                        <select
+                          value={v.status}
+                          onChange={(e) => patchListItem("invoices", i, { status: e.target.value })}
+                          className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                          aria-label="Invoice status"
+                        >
+                          {INVOICE_STATUSES.map((s) => (
+                            <option key={s} value={s}>{s}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <input
+                        value={v.note ?? ""}
+                        onChange={(e) => patchListItem("invoices", i, { note: e.target.value })}
+                        className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50 sm:col-span-2"
+                        placeholder="Note — scope covered, payment method…"
+                        aria-label="Invoice note"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeListItem("invoices", i)}
+                      className="mt-3 text-xs font-medium text-muted-foreground underline-offset-2 hover:text-red-500 hover:underline"
+                    >
+                      Remove invoice
+                    </button>
+                  </div>
+                ))}
+              </Card>
+
+              <Card>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-semibold tracking-tight">Delivery history</h2>
+                  <button
+                    type="button"
+                    onClick={() => addListItem("history")}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Entry
+                  </button>
+                </div>
+                {clientDraft.history.map((h, i) => (
+                  <div key={i} className="mt-3 grid gap-3 rounded-2xl border border-border bg-background/40 p-4 sm:grid-cols-[auto_1fr_auto] sm:items-center">
+                    <input
+                      type="date"
+                      value={h.date}
+                      onChange={(e) => patchListItem("history", i, { date: e.target.value })}
+                      className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                      aria-label="History date"
+                    />
+                    <input
+                      value={h.event}
+                      onChange={(e) => patchListItem("history", i, { event: e.target.value })}
+                      className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                      aria-label="History event"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeListItem("history", i)}
+                      className="justify-self-start text-xs font-medium text-muted-foreground underline-offset-2 hover:text-red-500 hover:underline sm:justify-self-end"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </Card>
+
+              <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-lg backdrop-blur">
+                <p className="text-xs text-muted-foreground">
+                  {clientDirty ? (
+                    <span className="font-semibold text-foreground">Unsaved changes</span>
+                  ) : (
+                    "All changes saved"
+                  )}
+                  {projectClientId ? <> — publishing to <span className="font-mono">{projectClientId}</span></> : null}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void saveClientData()}
+                  disabled={!clientDirty || busy}
+                  className={cn(
+                    "inline-flex h-11 items-center gap-2 rounded-full bg-mint px-6 text-sm font-semibold text-accent-ink transition-transform hover:-translate-y-0.5",
+                    (!clientDirty || busy) && "pointer-events-none opacity-60",
+                  )}
+                >
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+                  Save &amp; publish
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* FEEDBACK */}
+      {tab === "feedback" && (
+        <div className="mt-8 space-y-4">
+          <Card>
+            <h2 className="text-base font-semibold tracking-tight">Client feedback</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Revision requests, approvals and questions submitted through the client portal.
+              Work through them: open → acknowledged → resolved.
+            </p>
+          </Card>
+          {feedback === null ? (
+            <p className="text-sm text-muted-foreground">Loading…</p>
+          ) : feedback.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-border bg-card/60 p-6 text-sm text-muted-foreground">
+              No feedback yet — clients can submit revision requests and approvals from their portal.
+            </p>
+          ) : (
+            feedback.map((f) => (
+              <Card key={f.id} className="!p-0 overflow-hidden">
+                <details className="group">
+                  <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-3 p-6 [&::-webkit-details-marker]:hidden">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-foreground">
+                        {FEEDBACK_TYPE_LABELS[f.type] ?? f.type}
+                        {f.subject ? <span className="font-normal text-muted-foreground"> — {f.subject}</span> : null}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                        {f.id} · {f.client ? `${f.client.name ?? ""} ${f.client.email ?? ""}`.trim() : f.client_id} ·{" "}
+                        {f.project_id ?? "general"} · {new Date(f.created_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <StatusPill status={f.status} />
+                      <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+                    </div>
+                  </summary>
+                  <div className="border-t border-border p-6">
+                    <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/85">{f.message}</p>
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                      <p className="font-mono text-[10px] text-muted-foreground">
+                        submitted {new Date(f.created_at).toLocaleString()}
+                      </p>
+                      <label className="text-xs font-medium text-muted-foreground">
+                        Status
+                        <select
+                          value={f.status}
+                          onChange={(e) => void updateFeedbackStatus(f.id, e.target.value)}
+                          className="mt-1.5 block h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+                        >
+                          {FEEDBACK_STATUSES.map((s) => (
+                            <option key={s} value={s}>{s}</option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  </div>
+                </details>
+              </Card>
+            ))
+          )}
         </div>
       )}
     </div>

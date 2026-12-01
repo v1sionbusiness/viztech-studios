@@ -27,18 +27,23 @@ import {
   handleAdminCreateClient,
   handleAdminDeleteClient,
   handleAdminDeleteInquiry,
+  handleAdminGetClient,
   handleAdminGetInquiry,
   handleAdminListClients,
+  handleAdminListFeedback,
   handleAdminListInquiries,
   handleAdminLogin,
   handleAdminSummary,
   handleAdminUpdateClient,
+  handleAdminUpdateFeedback,
   handleAdminUpdateInquiry,
   handleCreateInquiry,
   handleHealth,
   handleLogin,
   handleLogout,
   handleMe,
+  handlePortalFeedbackCreate,
+  handlePortalFeedbackList,
   json,
   readBody,
 } from "./api.mjs";
@@ -162,19 +167,24 @@ const ROUTES = [
   ["POST", /^\/api\/auth\/logout$/, handleLogout],
   ["GET", /^\/api\/me$/, handleMe],
   ["POST", /^\/api\/inquiries$/, handleCreateInquiry],
+  ["POST", /^\/api\/portal\/feedback$/, handlePortalFeedbackCreate],
+  ["GET", /^\/api\/portal\/feedback$/, handlePortalFeedbackList],
   ["POST", /^\/api\/admin\/login$/, handleAdminLogin],
   ["GET", /^\/api\/admin\/summary$/, handleAdminSummary],
   ["GET", /^\/api\/admin\/clients$/, handleAdminListClients],
   ["POST", /^\/api\/admin\/clients$/, handleAdminCreateClient],
   ["GET", /^\/api\/admin\/inquiries$/, handleAdminListInquiries],
+  ["GET", /^\/api\/admin\/feedback$/, handleAdminListFeedback],
 ];
 
 const PARAM_ROUTES = [
+  ["GET", /^\/api\/admin\/clients\/([A-Za-z0-9-]+)$/, handleAdminGetClient],
   ["PUT", /^\/api\/admin\/clients\/([A-Za-z0-9-]+)$/, handleAdminUpdateClient],
   ["DELETE", /^\/api\/admin\/clients\/([A-Za-z0-9-]+)$/, handleAdminDeleteClient],
   ["GET", /^\/api\/admin\/inquiries\/([A-Za-z0-9-]+)$/, handleAdminGetInquiry],
   ["PUT", /^\/api\/admin\/inquiries\/([A-Za-z0-9-]+)$/, handleAdminUpdateInquiry],
   ["DELETE", /^\/api\/admin\/inquiries\/([A-Za-z0-9-]+)$/, handleAdminDeleteInquiry],
+  ["PUT", /^\/api\/admin\/feedback\/([A-Za-z0-9-]+)$/, handleAdminUpdateFeedback],
 ];
 
 async function handleApi(req, res, url) {
@@ -203,6 +213,12 @@ async function handleApi(req, res, url) {
     }
     if (path === "/api/inquiries" && method === "POST") {
       return await handleCreateInquiry(req, res, null, await readBody(req), url.searchParams);
+    }
+    if (path === "/api/portal/feedback" && method === "POST") {
+      return await handlePortalFeedbackCreate(req, res, null, await readBody(req), url.searchParams);
+    }
+    if (path === "/api/portal/feedback" && method === "GET") {
+      return await handlePortalFeedbackList(req, res, null, null, url.searchParams);
     }
     if (path === "/api/auth/logout" && method === "POST") {
       return await handleLogout(req, res, null, null, url.searchParams);
@@ -247,6 +263,16 @@ async function handleApi(req, res, url) {
 }
 
 // -------------------------------------------------------------------- server
+
+// Resilience: a stray async error must never kill the whole service on
+// Render. Log it and keep serving — Render restarts the process only on a
+// real crash (exit/OOM), and every request handler already catches its own.
+process.on("uncaughtException", (err) => {
+  console.error("[server] uncaughtException:", err?.stack || err);
+});
+process.on("unhandledRejection", (reason) => {
+  console.error("[server] unhandledRejection:", reason?.stack || String(reason));
+});
 
 const server = createServer(async (req, res) => {
   try {

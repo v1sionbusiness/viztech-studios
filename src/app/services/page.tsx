@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check, Globe, PenTool, Smartphone } from "lucide-react";
+import { ArrowRight, Check, Gamepad2, Globe, PenTool, Smartphone } from "lucide-react";
 
 import { Footer } from "@/components/site/footer";
 import { Navbar } from "@/components/site/navbar";
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
 };
 
-const SERVICE_ICONS = { Globe, Smartphone, PenTool } as const;
+const SERVICE_ICONS = { Globe, Smartphone, PenTool, Gamepad2 } as const;
 
 export default function ServicesPage() {
   return (

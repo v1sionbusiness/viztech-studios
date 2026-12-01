@@ -36,6 +36,23 @@ import { cn } from "@/lib/utils";
 type Mode = "checking" | "code" | "api";
 type Phase = "login" | "busy" | "open";
 
+type PortalFeedbackType = "revision" | "approval" | "question";
+type PortalFeedbackItem = {
+  id: string;
+  type: PortalFeedbackType;
+  subject: string | null;
+  project_id: string | null;
+  message: string;
+  status: string;
+  created_at: string;
+};
+
+const PORTAL_FEEDBACK_TYPE_LABELS: Record<PortalFeedbackType, string> = {
+  revision: "Revision request",
+  approval: "Approval",
+  question: "Question",
+};
+
 /* ------------------------------------------------------------------ pieces */
 
 function StatusChip({ children, tone = "silver" }: { children: React.ReactNode; tone?: "silver" | "lime" | "muted" }) {
@@ -370,16 +387,221 @@ function LoginCard({ mode, onDone }: { mode: Mode; onDone: (data: PortalData, to
   );
 }
 
+/* ------------------------------------------------ portal feedback (V4.0) */
+
+function PortalFeedbackSection({ data, token }: { data: PortalData; token: string | null }) {
+  const [type, setType] = useState<PortalFeedbackType>("revision");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [projectRef, setProjectRef] = useState(data.projects[0]?.id ?? "");
+  const [items, setItems] = useState<PortalFeedbackItem[] | null>(null);
+  const [sending, setSending] = useState(false);
+  const [sentRef, setSentRef] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadMine = useCallback(async () => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${PORTAL_API_URL}/api/portal/feedback`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        setItems([]);
+        return;
+      }
+      const body = (await res.json()) as { feedback?: PortalFeedbackItem[] };
+      setItems(body.feedback ?? []);
+    } catch {
+      setItems([]);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    void loadMine();
+  }, [loadMine]);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (message.trim().length < 10) {
+      setError("Describe the request in at least 10 characters.");
+      return;
+    }
+    setSending(true);
+    setError(null);
+    try {
+      const res = await fetch(`${PORTAL_API_URL}/api/portal/feedback`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token ?? ""}` },
+        body: JSON.stringify({
+          type,
+          subject: subject.trim() || undefined,
+          projectId: projectRef || undefined,
+          message: message.trim(),
+        }),
+        cache: "no-store",
+      });
+      const body = (await res.json().catch(() => ({}))) as { reference?: string; error?: string };
+      if (!res.ok) {
+        throw new Error(body.error || "Could not submit right now — try again or email the studio.");
+      }
+      setSentRef(body.reference ?? "received");
+      setSubject("");
+      setMessage("");
+      void loadMine();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not submit right now.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  if (!token) {
+    // Access-code mode: there is no server session, so transport is email —
+    // stated honestly rather than pretending the request is stored.
+    return (
+      <section aria-label="Feedback and support" className="mt-10">
+        <h3 className="font-mono text-[11px] uppercase tracking-[0.24em] text-mint">
+          Feedback &amp; revision requests
+        </h3>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          Request a change, flag a problem or send feedback on anything above. The request goes
+          straight to the studio as a structured email — it is not stored on this page.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <EmailActions
+            size="sm"
+            subject={`Revision request — ${data.id}${data.projects[0] ? ` · ${data.projects[0].name}` : ""}`}
+            body={[
+              "Hi Viztech Studios,",
+              "",
+              `Project: ${data.id}${data.projects[0] ? ` (${data.projects[0].name})` : ""}`,
+              "Requested change:",
+              "- ",
+              "Reason / context:",
+              "",
+              "Thanks!",
+            ].join("\n")}
+          />
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-label="Feedback and support" className="mt-10">
+      <h3 className="font-mono text-[11px] uppercase tracking-[0.24em] text-mint">
+        Feedback &amp; revision requests
+      </h3>
+      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+        Submit a revision request, approve a milestone or ask a question. It is stored on the
+        studio&apos;s server with a reference number and appears in their dashboard — you can
+        track its status here.
+      </p>
+      <form onSubmit={submit} className="mt-5 grid gap-3 rounded-2xl border border-border bg-card/60 p-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <select
+            value={type}
+            onChange={(e) => setType(e.target.value as PortalFeedbackType)}
+            aria-label="Request type"
+            className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+          >
+            {(Object.keys(PORTAL_FEEDBACK_TYPE_LABELS) as PortalFeedbackType[]).map((t) => (
+              <option key={t} value={t}>{PORTAL_FEEDBACK_TYPE_LABELS[t]}</option>
+            ))}
+          </select>
+          <select
+            value={projectRef}
+            onChange={(e) => setProjectRef(e.target.value)}
+            aria-label="Related project"
+            className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+          >
+            <option value="">General / all projects</option>
+            {data.projects.map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+        </div>
+        <input
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+          placeholder="Subject (optional)"
+          aria-label="Subject"
+          className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-mint/50"
+        />
+        <textarea
+          rows={4}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="Describe the change, approval or question…"
+          aria-label="Message"
+          className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-mint/50"
+        />
+        {error && (
+          <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-500">
+            {error}
+          </p>
+        )}
+        {sentRef && (
+          <p className="rounded-xl border border-mint/30 bg-mint/10 p-3 text-xs text-foreground/90">
+            Received — reference <span className="font-mono">{sentRef}</span>. The studio works
+            through these in their dashboard and will respond through your project channel.
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={sending || message.trim().length < 10}
+          className={cn(
+            "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-mint px-6 text-sm font-semibold text-accent-ink transition-transform hover:-translate-y-0.5",
+            (sending || message.trim().length < 10) && "pointer-events-none opacity-60",
+          )}
+        >
+          {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+          {sending ? "Sending…" : "Send to the studio"}
+        </button>
+      </form>
+
+      {items !== null && items.length > 0 && (
+        <div className="mt-6">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+            Your submissions
+          </p>
+          <ul className="mt-3 divide-y divide-border rounded-2xl border border-border bg-card/60">
+            {items.map((f) => (
+              <li key={f.id} className="px-5 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm text-foreground/90">
+                    <span className="font-mono text-[11px] text-mint">{f.id}</span> ·{" "}
+                    {PORTAL_FEEDBACK_TYPE_LABELS[f.type] ?? f.type}
+                    {f.subject ? <span className="text-muted-foreground"> — {f.subject}</span> : null}
+                  </p>
+                  <StatusChip tone={f.status === "resolved" ? "lime" : f.status === "acknowledged" ? "silver" : "muted"}>
+                    {f.status}
+                  </StatusChip>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{f.message}</p>
+                <p className="mt-1 font-mono text-[10px] text-muted-foreground">{formatPortalDate(f.created_at)}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /* --------------------------------------------------------------- dashboard */
 
 function Dashboard({
   data,
   mode,
   onSignOut,
+  token,
 }: {
   data: PortalData;
   mode: "code" | "api";
   onSignOut: () => void;
+  token: string | null;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -505,32 +727,9 @@ function Dashboard({
         </section>
       )}
 
-      {/* feedback & revision requests (V4.0) — email transport, stated as such */}
-      <section aria-label="Feedback and support" className="mt-10">
-        <h3 className="font-mono text-[11px] uppercase tracking-[0.24em] text-mint">
-          Feedback &amp; revision requests
-        </h3>
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-          Request a change, flag a problem or send feedback on anything above. The request goes
-          straight to the studio as a structured email — it is not stored on this page.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <EmailActions
-            size="sm"
-            subject={`Revision request — ${data.id}${data.projects[0] ? ` · ${data.projects[0].name}` : ""}`}
-            body={[
-              "Hi Viztech Studios,",
-              "",
-              `Project: ${data.id}${data.projects[0] ? ` (${data.projects[0].name})` : ""}`,
-              "Requested change:",
-              "- ",
-              "Reason / context:",
-              "",
-              "Thanks!",
-            ].join("\n")}
-          />
-        </div>
-      </section>
+      {/* feedback & revision requests (V4.0) — persisted via the studio API
+          when signed in with an account; email transport in access-code mode */}
+      <PortalFeedbackSection data={data} token={token} />
 
       <p className="mt-10 flex items-start gap-2 rounded-2xl border border-border bg-card/40 p-5 text-xs leading-relaxed text-muted-foreground">
         <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint" aria-hidden="true" />
@@ -585,7 +784,7 @@ export function PortalClient() {
   }, [token]);
 
   if (phase === "open" && data) {
-    return <Dashboard data={data} mode={mode === "api" ? "api" : "code"} onSignOut={signOut} />;
+    return <Dashboard data={data} mode={mode === "api" ? "api" : "code"} onSignOut={signOut} token={token} />;
   }
   return <LoginCard mode={mode} onDone={handleDone} />;
 }

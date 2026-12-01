@@ -19,16 +19,23 @@ type PostCard = {
 
 export function JournalFilter({ posts }: { posts: PostCard[] }) {
   const [active, setActive] = useState("All");
+  const [query, setQuery] = useState("");
 
   const categories = useMemo(() => {
     const present = new Set(posts.map((p) => p.category));
     return ["All", ...Array.from(present)];
   }, [posts]);
 
-  const visible = useMemo(
-    () => (active === "All" ? posts : posts.filter((p) => p.category === active)),
-    [active, posts]
-  );
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return posts.filter((p) => {
+      const inCategory = active === "All" || p.category === active;
+      if (!inCategory) return false;
+      if (!q) return true;
+      const haystack = `${p.title} ${p.excerpt} ${p.category}`.toLowerCase();
+      return q.split(/\s+/).every((term) => haystack.includes(term));
+    });
+  }, [active, posts, query]);
 
   return (
     <div>
@@ -63,10 +70,30 @@ export function JournalFilter({ posts }: { posts: PostCard[] }) {
         })}
       </div>
 
-      <p aria-live="polite" className="mt-5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-        {visible.length} {visible.length === 1 ? "article" : "articles"}
-        {active !== "All" ? ` in ${active}` : ""}
-      </p>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <p aria-live="polite" className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+          {visible.length} {visible.length === 1 ? "article" : "articles"}
+          {active !== "All" ? ` in ${active}` : ""}
+          {query.trim() ? ` matching “${query.trim()}”` : ""}
+        </p>
+        <label className="relative block w-full max-w-xs">
+          <span className="sr-only">Search articles</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search articles…"
+            aria-label="Search articles"
+            className="h-11 w-full rounded-full border border-border bg-card/60 px-5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-mint/50"
+          />
+        </label>
+      </div>
+
+      {visible.length === 0 && (
+        <p className="mt-8 rounded-2xl border border-dashed border-border bg-card/40 p-6 text-sm text-muted-foreground">
+          No articles match that search. Try a different term, or clear the search to browse everything.
+        </p>
+      )}
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         {visible.map((post, i) => (

@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Check,
   Copy,
+  Gamepad2,
   Globe,
   Mail,
   PenTool,
@@ -23,7 +24,7 @@ import { cn } from "@/lib/utils";
 /* Types & data                                                        */
 /* ------------------------------------------------------------------ */
 
-type ServiceChoice = "websites" | "applications" | "design" | "other";
+type ServiceChoice = "websites" | "applications" | "design" | "roblox" | "other";
 
 type Brief = {
   service: ServiceChoice | "";
@@ -90,6 +91,13 @@ const SERVICE_OPTIONS: {
     icon: PenTool,
   },
   {
+    value: "roblox",
+    title: "Roblox Game Development",
+    price: "from ₱25,000",
+    blurb: "Roblox games and systems: gameplay mechanics, Lua scripting, UI systems, optimization.",
+    icon: Gamepad2,
+  },
+  {
     value: "other",
     title: "Other / Custom Project",
     price: "quoted after scoping",
@@ -128,6 +136,16 @@ const FEATURE_SETS: Record<ServiceChoice, string[]> = {
     "Interactive prototype",
     "Redesign of an existing product",
     "Developer handoff package",
+  ],
+  roblox: [
+    "Complete Roblox game",
+    "Gameplay systems & mechanics",
+    "UI systems and interfaces",
+    "Lua (Luau) scripting",
+    "Data saving & player accounts",
+    "Game optimization",
+    "Takeover of an existing game",
+    "Updates & maintenance",
   ],
   other: [
     "Project takeover / rescue",
@@ -176,6 +194,7 @@ const SERVICE_LABELS: Record<ServiceChoice, string> = {
   websites: "Website Development",
   applications: "Application Development",
   design: "UI/UX Design",
+  roblox: "Roblox Game Development",
   other: "Other / Custom Project",
 };
 

@@ -1,10 +1,10 @@
-// Service catalogue — three disciplines, honestly priced.
+// Service catalogue — four disciplines, honestly priced.
 // Starting prices are INDICATIVE. Final quotations depend on scope, complexity
 // and requirements; every page that shows a price must make that clear.
 
 export type Service = {
-  slug: "websites" | "applications" | "design";
-  icon: "Globe" | "Smartphone" | "PenTool";
+  slug: "websites" | "applications" | "design" | "roblox";
+  icon: "Globe" | "Smartphone" | "PenTool" | "Gamepad2";
   eyebrow: string;
   title: string;
   shortTitle: string;
@@ -236,6 +236,79 @@ export const SERVICES: Service[] = [
       {
         q: "Can you redesign an existing app or website?",
         a: "Yes — redesigns start from an audit of what exists: what works, what confuses users, what the current implementation can support. The output is a system your next version can adopt incrementally, not a pretty mock that forces a rewrite.",
+      },
+    ],
+  },
+  {
+    slug: "roblox",
+    icon: "Gamepad2",
+    eyebrow: "Playable, not pretty-only",
+    title: "Roblox Game Development",
+    shortTitle: "Roblox Games",
+    price: "₱25,000",
+    priceNote: "indicative starting price",
+    turnaround: "3–8 weeks for typical builds",
+    whatItIs:
+      "Roblox experiences built with the same engineering discipline as everything else in the studio: Lua scripting on a clean, organized codebase, gameplay systems that are actually balanced, interfaces that read well on a phone, and optimization passes so the game runs smoothly on low-end devices. Updates and maintenance after launch are part of the plan, not an afterthought.",
+    problemsItSolves: [
+      "A game concept that never made it past free models and scripts duct-taped together",
+      "Gameplay systems that break the moment real players interact with them",
+      "Interfaces that are unreadable on mobile — where most Roblox players are",
+      "Games that lose players because of lag, bugs and abandoned updates",
+    ],
+    whatYouReceive: [
+      "A complete Roblox game or system — scripted in Luau, organized and documented",
+      "Gameplay systems and mechanics: economy, progression, combat, round loops, data saving",
+      "UI systems and interfaces that stay readable on phones, tablets and desktops",
+      "Optimization passes: replication, streaming, memory and frame-time checks",
+      "Data saving with safe, tested player-data stores",
+      "A handover session so your team can run and update the game",
+      "30 days of post-launch fixes included, then optional maintenance cycles",
+    ],
+    howTheEngagementWorks: [
+      { step: "Scope", body: "The game loop, systems and monetization are agreed on paper before any scripting starts." },
+      { step: "Prototype", body: "Core mechanics playable early in a private place — balance is tuned with real playtests, not guesses." },
+      { step: "Build", body: "Systems, interfaces and content built in organized scripts a future developer can pick up." },
+      { step: "Launch", body: "Public release, monitoring, and an update plan — plus 30 days of included fixes." },
+    ],
+    whatYouNeedToStart: [
+      "The game concept — genre, core loop and what makes it fun",
+      "A Roblox group (or we start from scratch with you)",
+      "Whether you want monetization (game passes, dev products) planned in from day one",
+    ],
+    suitable: [
+      "Roblox game development",
+      "Gameplay systems & mechanics",
+      "UI systems and interfaces",
+      "Lua (Luau) scripting",
+      "Game optimization",
+      "Updates & maintenance",
+    ],
+    points: [
+      "Roblox game development",
+      "Gameplay systems & mechanics",
+      "UI systems and interfaces",
+      "Lua (Luau) scripting",
+      "Game optimization",
+      "Updates & maintenance",
+    ],
+    tags: ["Roblox Studio", "Luau", "Rojo", "DataStores"],
+    faqs: [
+      {
+        q: "What does the ₱25,000 starting price actually cover?",
+        a: "It covers a focused game or system build — for example a complete gameplay system, a game revamp of the scripting side, or a compact full game — scoped in writing first. Larger games with many systems are quoted after the scoping call, and you approve the number before any work starts.",
+      },
+      {
+        q: "Who owns the game and the scripts?",
+        a: "You do. Scripts are written to be readable and organized, the project is handed over in full (place files and/or a source repository), and nothing is locked to this studio. If you ever move on, another developer can pick it up.",
+      },
+      {
+        q: "Can you take over an existing Roblox game?",
+        a: "Yes — takeovers start with an audit of the current build: what the scripts do, what breaks, what is worth keeping. Then the work is scoped from that honest baseline instead of a rewrite you did not need.",
+      },
+      {
+        q: "Do you make the icons, thumbnails and game art too?",
+        a: "Interface design is part of the build. Icons, thumbnails and 3D art assets can be arranged with trusted partners or designed in-house depending on scope — said plainly in the quote either way.",
       },
     ],
   },

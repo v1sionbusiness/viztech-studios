@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, Globe, PenTool, Smartphone } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Gamepad2, Globe, PenTool, Smartphone } from "lucide-react";
 
 import { PhoneFrame } from "@/components/site/frames";
 import { SectionHeading } from "@/components/site/section-heading";
@@ -12,7 +12,7 @@ import { FLAGSHIP_VERSION } from "@/lib/products";
 import { SERVICES } from "@/lib/services";
 import { STUDIO, STUDIO_PRINCIPLES, TESTIMONIALS_NOTE } from "@/lib/site";
 
-const SERVICE_ICONS = { Globe, Smartphone, PenTool } as const;
+const SERVICE_ICONS = { Globe, Smartphone, PenTool, Gamepad2 } as const;
 
 function stageSlug(title: string) {
   return title
