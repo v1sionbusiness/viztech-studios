@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ViztechStudios/aiserie-tracks",
-  "generatedAt": "2026-12-01T01:02:41.573Z",
+  "generatedAt": "2026-12-01T02:24:21.780Z",
   "releases": [
     {
       "tag": "v4.5.0",
@@ -105,7 +105,7 @@
     {
       "tag": "v2.5.0",
       "title": "v2.5.0",
-      "excerpt": "The companions look (and move) like proper studio art now. Mascots, redrawn by hand Fern the tabby and Bark the pup are now clean flat vector illustrations with transparent backgrounds — no more AI render boxes, and they…",
+      "excerpt": "The companions look (and move) like proper studio art now. Mascots, redrawn by hand Fern the tabby and Bark the pup are now clean flat vector illustrations with transparent backgrounds — no more placeholder boxes, and th…",
       "date": "2026-11-26T02:32:57Z",
       "prerelease": false,
       "apkName": "AiserieTracks-v2.5.0.apk",

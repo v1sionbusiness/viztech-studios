@@ -74,7 +74,7 @@ export const SERVICES: Service[] = [
       "E-commerce storefronts",
       "Custom web applications",
     ],
-    tags: ["Next.js", "TypeScript", "Tailwind", "GitHub Pages"],
+    tags: ["Next.js", "TypeScript", "Tailwind", "Custom domains & SSL"],
     faqs: [
       {
         q: "What does the ₱15,000 starting price actually cover?",
@@ -86,7 +86,7 @@ export const SERVICES: Service[] = [
       },
       {
         q: "Do I need to buy hosting?",
-        a: "Usually no. The default architecture deploys to GitHub Pages (or Cloudflare Pages) at zero monthly cost — the same setup this studio site runs on. Paid hosting is only recommended when a project genuinely needs a server, and you approve it in writing first.",
+        a: "Usually no. The default architecture runs on free static hosting at zero monthly cost. Paid hosting is only recommended when a project genuinely needs a server, and you approve it in writing first.",
       },
       {
         q: "How do payments work?",

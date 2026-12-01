@@ -37,7 +37,7 @@ const SECTIONS: { heading: string; paragraphs: string[] }[] = [
   {
     heading: "Third parties involved in serving this site",
     paragraphs: [
-      "This site is served as static files by GitHub Pages (GitHub, Inc.) under the custom domain viztechstudios.online. GitHub may log standard request data such as IP address and user agent for security and availability — see GitHub's own privacy statement for details.",
+      "This site is served by the studio's own managed hosting under the custom domain viztechstudios.online. The hosting provider may log standard request data such as IP address and user agent for security and availability.",
       "The site links to external projects and profiles, including GitHub repositories, the Aiserie Tracks website and PWA, and the Indulge Playas Club storefront. Those destinations have their own privacy practices; we encourage you to read them before using those products.",
     ],
   },

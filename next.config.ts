@@ -1,14 +1,14 @@
 import type { NextConfig } from "next";
 
-// BUILD_TARGET=static produces a static export for GitHub Pages;
-// otherwise the build targets Cloudflare Workers (standalone output).
+// BUILD_TARGET=static produces the static export that the production
+// Node backend serves; otherwise the build emits a standalone Node server.
 const isStaticExport = process.env.BUILD_TARGET === "static";
 
 const nextConfig: NextConfig = {
-  // "standalone" is required by @opennextjs/cloudflare
+  // "standalone" emits a self-contained server bundle
   output: isStaticExport ? "export" : "standalone",
   images: { unoptimized: isStaticExport },
-  // GitHub Pages needs directory-style routes (out/work/x/index.html)
+  // Directory-style routes keep deep links working on static hosting
   trailingSlash: isStaticExport,
   typescript: {
     ignoreBuildErrors: true,

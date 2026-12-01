@@ -17,8 +17,8 @@ import {
   TESTIMONIALS_NOTE,
 } from "@/lib/site";
 
-// Technologies in production across the studio's shipped work and this site
-// itself — every item is verifiable in a live deployment or public repository.
+// Technologies in production across the studio's shipped work — every item is
+// verifiable in a live deployment or public repository.
 const STACK_GROUPS = [
   {
     group: "Product applications",
@@ -34,7 +34,7 @@ const STACK_GROUPS = [
   },
   {
     group: "Infrastructure",
-    items: ["Render", "GitHub Pages", "GitHub Releases"],
+    items: ["Render", "GitHub Releases"],
   },
 ] as const;
 

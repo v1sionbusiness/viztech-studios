@@ -133,7 +133,7 @@ export const PRICING_FAQS = [
   },
   {
     q: "What will hosting cost me every month?",
-    a: "Usually nothing. We build on free infrastructure by default — GitHub Pages for sites, on-device storage for apps — the same setup running Aiserie Tracks and this site at ₱0/month. Paid extras (your domain, premium payment gateways) are billed directly to you at cost.",
+    a: "Usually nothing. We build on free infrastructure by default — free static hosting for sites, on-device storage for apps — the same setup running our products at ₱0/month. Paid extras (your domain, premium payment gateways) are billed directly to you at cost.",
   },
   {
     q: "Do you maintain things after launch?",

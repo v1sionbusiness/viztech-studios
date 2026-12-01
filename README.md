@@ -10,14 +10,6 @@ The public website and platform for **Viztech Studios**, an independent technolo
 - **Aiserie Tracks — Website** — the app's official product site: [v1sionbusiness.github.io/aiserie-tracks-site](https://v1sionbusiness.github.io/aiserie-tracks-site/)
 - **Indulge Playas Club** — a streetwear e-commerce storefront: [indulgeplayasclub.onrender.com](https://indulgeplayasclub.onrender.com/)
 
-## Stack
-
-- [Next.js 16](https://nextjs.org/) (App Router) + TypeScript — static export for GitHub Pages
-- Tailwind CSS 4
-- Framer Motion (scroll reveals)
-- Lucide icons
-- One build-time script (`scripts/fetch-releases.mjs`) that pulls verified product release data from the GitHub Releases API
-
 ## Structure
 
 ```
@@ -34,7 +26,7 @@ scripts/
   portal-build.mjs    # encrypt client data for publication
 portal/           # client portal source data (git-ignored — see portal/README.md)
 backend/
-  portal-api/     # companion worker: D1 accounts backend for the portal
+  render-api/     # Node backend: serves the static site + /api/* on MongoDB Atlas
 public/
   screenshots/   # real product captures used across the site
   portal/        # encrypted portal payloads (only ciphertext is committed)
@@ -45,17 +37,17 @@ entry or the founder profile is a data edit, not a redesign.
 
 ## Client portal
 
-Active clients get a private, encrypted project page at
-[viztechstudios.online/portal](https://viztechstudios.online/portal/) behind a
-personal Access ID + access code.
+Active clients get a private page at
+[viztechstudios.online/portal](https://viztechstudios.online/portal/) in one of
+two modes:
 
-- **Owner workflow and security model:** see [`portal/README.md`](portal/README.md).
-- Plain client data and access codes live only on the studio machine
-  (`portal/` is git-ignored); what deploys is AES-256-GCM ciphertext that opens
-  only in the client's browser.
-- **Optional account backend:** [`backend/portal-api`](backend/portal-api) is a
-  small Cloudflare Worker + D1 with per-client accounts and an admin API. When
-  deployed, the portal login upgrades to account mode automatically.
+- **Access-code mode** — a personal Access ID + access code opens an encrypted
+  dashboard; plain data and codes live only on the studio machine (`portal/` is
+  git-ignored), and only AES-256-GCM ciphertext is published.
+- **Account mode** — when the backend is reachable, per-client accounts with
+  server-side sessions take over automatically. See [`portal/README.md`](portal/README.md)
+  for the security model and [`RENDER-SETUP.md`](RENDER-SETUP.md) for the
+  deployment guide.
 
 ## Run locally
 
@@ -65,26 +57,18 @@ bun run dev
 # http://localhost:3000
 ```
 
-## Build & deploy
-
-The site deploys itself: every push to `main` triggers the
-[GitHub Actions workflow](.github/workflows/deploy-pages.yml), which:
-
-1. Runs the release-sync script (product versions are never hardcoded — they are
-   fetched from the GitHub Releases API at build time),
-2. Produces the static export into `out/`,
-3. Deploys it to GitHub Pages behind the custom domain `viztechstudios.online`.
-
-A secondary Cloudflare Workers deploy target (OpenNext) is configured in
-`wrangler.jsonc` / `open-next.config.ts` for preview use:
+Production build and start (static export + API together):
 
 ```bash
-bun run build      # standalone build + OpenNext bundle
-bun run deploy     # deploy the worker
+bun run build
+MONGODB_URI="mongodb+srv://…" ADMIN_PASSWORD="…" bun run start
 ```
 
-## License & attribution
+## Operations
 
-Site content and brand assets: © Viztech Studios. The open-source software this
-site is built on (Next.js, React, Tailwind CSS, Framer Motion, Lucide) remains
-under its respective licenses.
+- [`RENDER-SETUP.md`](RENDER-SETUP.md) — deployment, environment variables, DNS and troubleshooting
+- `render.yaml` — Render service blueprint
+
+## License
+
+Site content and brand assets: © Viztech Studios.

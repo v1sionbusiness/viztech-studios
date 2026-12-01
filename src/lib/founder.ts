@@ -29,7 +29,7 @@ export const FOUNDER = {
 
   why: [
     "Viztech exists because useful software should not require a server farm, a subscription and your personal data. Most problems a small business or an individual has can be solved with a well-built app or a fast website that costs almost nothing to run.",
-    "The studio's own products run on that idea — GitHub Pages and GitHub Releases host everything at ₱0 a month. Clients get the same engineering, not a demo of it.",
+    "The studio's own products run on that idea — free hosting and GitHub Releases keep everything at ₱0 a month. Clients get the same engineering, not a demo of it.",
   ],
 
   wantsToBuild: [

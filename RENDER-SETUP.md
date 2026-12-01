@@ -1,17 +1,16 @@
 # Render + MongoDB Atlas — step-by-step setup (English)
 
-## FIX THIS FIRST — 502 errors come from old GitHub Pages DNS records
+## DNS — keep it pointing at Render only
 
-If the domain ever resolves to the old GitHub Pages IPs
-(`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`)
-**in addition to** Render's `216.24.57.1`, visitors randomly get the stale
-GitHub Pages copy, the Render site, or a 502 — browsers pick an IP at random.
+The custom domains must resolve **only** to Render. If the site ever randomly
+shows old content, a 404 from a previous host, or a 502, check DNS first:
+browsers pick one of the domain's IPs at random, so a single stale record
+makes the breakage intermittent.
 
-**Fix (Namecheap → Advanced DNS):** delete the four `185.199.x.x` A records,
-keep only `216.24.57.1` for the apex and the `www` CNAME to
-`viztech-studios.onrender.com`. Then verify with `dig viztechstudios.online`
-that only Render's IP remains, and switch the GitHub Pages deployment off
-(repo → Settings → Pages → None, or delete `.github/workflows/deploy-pages.yml`).
+**Check (Namecheap → Advanced DNS):** the apex should be an A record to
+`216.24.57.1` and `www` a CNAME to `viztech-studios.onrender.com` — with no
+records left pointing at any previous host. Verify with
+`dig viztechstudios.online` that only Render's IP remains.
 
 ---
 
@@ -203,7 +202,7 @@ free provider (e.g. Resend free tier) — ask and it can be wired in.
 
 | Symptom | Cause → Fix |
 | --- | --- |
-| Site randomly shows old content / 502 errors | DNS still includes the old GitHub Pages IPs. Delete the four `185.199.x.x` A records in Namecheap (see the top of this guide). |
+| Site randomly shows old content / 502 errors | DNS still includes a previous host's IPs. Delete any `185.199.x.x` A records in Namecheap (see the top of this guide). |
 | `/api/health` returns 404 | The service is still running an old deploy. Click **Manual Deploy → Deploy latest commit**. |
 | `db: false`, `dbError: "MONGODB_URI is not set."` | The env var is missing or has a typo in its key. Re-check **Environment**. |
 | `db: false`, `dbError: "...unreachable..."` | Atlas can't be reached: check Network Access allows `0.0.0.0/0`, and check the password in the URI (URL-encode `@ # ! %` etc.). |
@@ -249,14 +248,12 @@ honestly reports "not configured" instead of pretending.
 
 ## What changed under the hood (this deploy)
 
-- `npm run build` now produces the **static export** (`out/`, same pipeline
-  the site used on GitHub Pages) — Render's existing build command picks it
-  up unchanged. The old Cloudflare-Workers bundling step moved to
-  `npm run build:cf` (kept for reference, not used on Render).
-- `npm run start` now launches **`backend/render-api/server.mjs`** — the Node
+- `npm run build` produces the **static export** (`out/`) — Render's existing
+  build command picks it up unchanged.
+- `npm run start` launches **`backend/render-api/server.mjs`** — the Node
   backend that serves `out/` and `/api/*` backed by MongoDB Atlas. Render's
   existing start command (`bun run start`) picks it up unchanged.
-- `render.yaml` was updated to match, so a fresh Blueprint deploy works too.
+- `render.yaml` matches the same pipeline, so a fresh Blueprint deploy works too.
 
 ## Security notes
 

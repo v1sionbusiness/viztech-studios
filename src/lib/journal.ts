@@ -67,15 +67,15 @@ export const POSTS: JournalPost[] = [
       {
         heading: "How the security works",
         paragraphs: [
-          "The interesting constraint: the studio site is a static export on GitHub Pages. No server, no database — and no appetite for a fake login screen. So the portal encrypts before it publishes. Each client's data is sealed with AES-256-GCM, and the key is derived from that client's access code with PBKDF2-SHA256 at 310,000 iterations. The encrypted file is public, but meaningless: the code never ships with the site, and decryption happens in the client's own browser, only after the correct code is entered. A wrong code cannot open the file — there is no deny button to hack around, because there is no server to ask.",
+          "The interesting constraint: the studio site was a static export with no server and no database — and no appetite for a fake login screen. So the portal encrypts before it publishes. Each client's data is sealed with AES-256-GCM, and the key is derived from that client's access code with PBKDF2-SHA256 at 310,000 iterations. The encrypted file is public, but meaningless: the code never ships with the site, and decryption happens in the client's own browser, only after the correct code is entered. A wrong code cannot open the file — there is no deny button to hack around, because there is no server to ask.",
           "Codes are long and random — one hundred bits of entropy — so guessing is not a strategy. Revoking access is one step: re-encrypt the client's file with a new code, and the old one goes silent immediately. No cookies, no analytics, no tracking scripts are involved; the session lives in the page's memory and ends when the tab closes.",
         ],
       },
       {
         heading: "And the real backend?",
         paragraphs: [
-          "The repository now also ships a small companion backend: a Cloudflare Worker with a D1 database (in backend/portal-api) that gives the portal full per-client accounts — email and password, server-side sessions, an admin API for creating clients and issuing credentials. The portal page probes it automatically; when it is deployed and wired in, the login upgrades to account mode with no redesign.",
-          "Why ship both? Because honesty has layers. The encrypted mode runs today, on infrastructure that costs nothing, with security we can explain end to end. The account mode is the right tool the day the studio wants password resets, admin dashboards and server-side revocation. Both modes share the same data shape and the same PBKDF2 parameters, so a client never notices which one is holding the door.",
+          "The studio now runs a real backend as well: a Node API service with a MongoDB Atlas database, reachable on the same domain as the site. It gives the portal full per-client accounts — email and password, server-side sessions, an admin API for creating clients and issuing credentials. The portal page probes it automatically; when it answers, the login upgrades to account mode with no redesign.",
+          "Why keep both? Because honesty has layers. The encrypted mode runs today, on infrastructure that costs nothing, with security we can explain end to end. The account mode adds password resets, admin dashboards and server-side revocation. Both modes share the same data shape and the same PBKDF2 parameters, so a client never notices which one is holding the door.",
         ],
       },
       {
@@ -169,37 +169,37 @@ export const POSTS: JournalPost[] = [
   },
   {
     slug: "inquiry-wizard-without-backend",
-    title: "Shipping a real inquiry form when you have no backend",
+    title: "Shipping a real inquiry form — with or without a backend",
     date: "2026-11-29",
     category: "Development Updates",
     excerpt:
-      "This site is a static export — there is no server to accept a form POST. Here is how the seven-step quotation wizard still delivers real inquiries without storing, faking or leaking anything.",
+      "The wizard was built to deliver real inquiries from a static site with no server — without storing, faking or leaking anything. Now it carries a real submission endpoint too.",
     cover: "/screenshots/site-3-0-wizard.jpg",
     coverAlt: "The Viztech Studios project inquiry wizard, step one: choose a service",
     minutes: 4,
     sections: [
       {
         paragraphs: [
-          "Viztech Studios runs on GitHub Pages — a static export of a Next.js site. It is fast, free to host, and has no backend at all. That last part is a problem when a client wants an inquiry form, because most forms POST to a server. There are three honest ways to solve this: rent a server, use a third-party form service, or use the one network client every visitor already has — their email app.",
+          "This site started life as a static export: fast, free to host, and with no backend at all. That last part is a problem when a client wants an inquiry form, because most forms POST to a server. There are three honest ways to solve this: rent a server, use a third-party form service, or use the one network client every visitor already has — their email app. The wizard was built the third way first.",
         ],
       },
       {
         heading: "Why not a form service",
         paragraphs: [
-          "Form services work, but each adds a dependency, a privacy surface and usually a subscription. For a studio whose own product pitches zero-cost infrastructure and on-device privacy, routing visitor data through a third-party inbox service would sit oddly with the story we tell. So the site uses the visitor's own mail client as the transport: the wizard assembles the brief and hands it to the mail app pre-filled, from the visitor's device, with their explicit send action. Nothing touches a server we control — there is no server.",
+          "Form services work, but each adds a dependency, a privacy surface and usually a subscription. For a studio whose own product pitches zero-cost infrastructure and on-device privacy, routing visitor data through a third-party inbox service would sit oddly with the story we tell. So the site uses the visitor's own mail client as the transport: the wizard assembles the brief and hands it to the mail app pre-filled, from the visitor's device, with their explicit send action. Nothing touches a third-party service — the brief moves straight from the visitor's device into their own email app.",
         ],
       },
       {
         heading: "How the wizard works",
         paragraphs: [
           "Seven steps: service, description, features, budget, timeline, contact details, review. Each step validates in the browser — required fields, email format, minimum description length — and the draft is saved to the device's local storage as you go, so an accidental refresh does not eat your work. The final review shows the structured brief exactly as it will be delivered: service, features, budget range, timeline, contact details.",
-          "Pressing send builds a mailto link at click time — never before — and opens the visitor's email app with everything pre-filled. There is a copy-to-clipboard path for devices without a mail app, a cooldown that prevents accidental double-submission, and a honeypot field that bots fill and humans never see. The confirmation message tells the truth: your email app opened with the inquiry; press send and it is delivered.",
+          "Pressing send does one of two honest things. When the studio's API answers, the brief is submitted directly and the confirmation shows a reference number (VZ-INQ-…) you can quote in any conversation. When no API answers, the wizard builds a mailto link at click time — never before — and opens the visitor's email app with everything pre-filled. There is a copy-to-clipboard path for devices without a mail app, a cooldown that prevents accidental double-submission, and a honeypot field that bots fill and humans never see. The confirmation always tells you which path is carrying the inquiry.",
         ],
       },
       {
         heading: "The one thing we will not do",
         paragraphs: [
-          "Pretend. A form that shows a success animation while the message silently dies — or worse, gets stored in a database nobody reads — is a broken form wearing a costume. When the studio ships a backend, the wizard will get a real submission endpoint and the confirmation will change to match. Until then, the mail app is the deliverer, and every word on this site says so.",
+          "Pretend. A form that shows a success animation while the message silently dies — or worse, gets stored in a database nobody reads — is a broken form wearing a costume. The submission endpoint now exists, and briefs land in the studio's own database where they show up in the admin dashboard with their reference number; the mail-app path stays as the honest fallback for the moments the API is asleep or unreachable. Whichever path carries the inquiry, the confirmation says so.",
         ],
       },
     ],

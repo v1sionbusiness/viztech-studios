@@ -75,7 +75,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       paragraphs: [
         "Offline-first with on-device storage: no account, no cloud, no trackers. Twenty-two official brand tiles — GCash, Maya, Coins.ph, GrabPay, ShopeePay, BPI, BDO, Metrobank and more — fill in their own logo, name and colour; you just type the balance. Purchase detection reads an amount and direction straight from pasted e-wallet or bank SMS text. Receipt scanning uses on-device ML Kit OCR, so a photo of a receipt becomes a grocery entry without anything being uploaded.",
         "On top of the ledger sits a finance advisor: safe-to-spend per day, month-end projections and savings rate. A privacy shield hides balances the moment you leave the app, and an optional PIN lock — stored as a salted, key-stretched hash with escalating lockout — guards the gate.",
-        "Distribution went around the store gate entirely: every tagged release compiles to a signed APK published on GitHub Releases, while an installable PWA covers iPhone and desktop from GitHub Pages. Both channels cost ₱0 per release.",
+        "Distribution went around the store gate entirely: every tagged release compiles to a signed APK published on GitHub Releases, while an installable PWA covers iPhone and desktop from the product's own site. Both channels cost ₱0 per release.",
       ],
     },
 
@@ -119,7 +119,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     technicalImplementation: {
       heading: "Technical implementation",
       paragraphs: [
-        "One Expo SDK 58 / React Native codebase targets three platforms. Android ships as a signed APK compiled by GitHub Actions on every tag; iOS and desktop get the same app as an installable PWA from GitHub Pages. Data lives in AsyncStorage on the device; the PIN is stored as a salted, key-stretched hash with escalating lockout; backups are local files the user owns.",
+        "One Expo SDK 58 / React Native codebase targets three platforms. Android ships as a signed APK compiled by GitHub Actions on every tag; iOS and desktop get the same app as an installable PWA from the product's own site. Data lives in AsyncStorage on the device; the PIN is stored as a salted, key-stretched hash with escalating lockout; backups are local files the user owns.",
         `The current stable release is ${LATEST_RELEASE.tag} (“${LATEST_RELEASE.title}”), published ${formatReleaseDate(LATEST_RELEASE.date)} — ${RELEASE_COUNT} releases to date, all public. The version and download links on this site are read from the GitHub Releases API at every deploy, so they stay correct by construction.`,
       ],
     },
@@ -214,7 +214,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       {
         step: "04",
         title: "Deploy",
-        body: "First served from Docker and nginx on Render; later moved to GitHub Pages to make hosting permanently free. The move took minutes precisely because there was no build step to replicate.",
+        body: "First served from Docker and nginx on a rented cloud host; later moved to free static hosting to keep costs permanently at zero. The move took minutes precisely because there was no build step to replicate.",
       },
       {
         step: "05",
@@ -234,11 +234,11 @@ export const CASE_STUDIES: CaseStudy[] = [
     technicalImplementation: {
       heading: "Technical implementation",
       paragraphs: [
-        "Hand-written HTML, CSS and JavaScript served from GitHub Pages. No build step means no dependencies to audit, no framework to upgrade and no pipeline to keep green. The APK link resolves directly to the release asset on GitHub Releases.",
+        "Hand-written HTML, CSS and JavaScript served as plain static files. No build step means no dependencies to audit, no framework to upgrade and no pipeline to keep green. The APK link resolves directly to the release asset on GitHub Releases.",
         `Serving the current ${LATEST_RELEASE.tag} release at ₱0 monthly hosting cost. The repository is public, so every change — including the version bumps — is visible in its history.`,
       ],
     },
-    tech: ["HTML", "CSS", "JavaScript", "GitHub Pages", "Docker + nginx (early hosting)"],
+    tech: ["HTML", "CSS", "JavaScript", "Static hosting", "Docker + nginx (early hosting)"],
 
     finalResult: [
       "The site is live at v1sionbusiness.github.io/aiserie-tracks-site, carrying the current release and the full feature tour — glassmorphism, the wallet catalogue, purchase detection, receipt scanning, the advisor and the privacy tools.",
@@ -264,7 +264,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     ],
 
     meta: {
-      status: "Live on GitHub Pages",
+      status: "Live",
       release: `Serves the ${LATEST_RELEASE.tag} release`,
       platforms: "Web (mobile-first)",
     },

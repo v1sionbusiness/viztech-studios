@@ -3,8 +3,7 @@
 // The site talks to one backend URL, resolved as follows:
 //
 //  1. NEXT_PUBLIC_PORTAL_API_URL (build variable) — use this only when the
-//     API runs on a different origin (for example the legacy Cloudflare
-//     Worker in backend/portal-api).
+//     API runs on a different origin.
 //  2. Empty (the default) — the API is expected on the same origin. This is
 //     how the production deployment on Render works: the Node backend in
 //     backend/render-api serves both the static site and /api/*, backed by

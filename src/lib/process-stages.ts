@@ -166,6 +166,6 @@ export const TRANSPARENCY = [
   },
   {
     title: "Hosting and third-party costs",
-    body: "By default, we build on free infrastructure — GitHub Pages for sites, on-device storage for apps — the same setup running every Viztech product at ₱0/month. Paid services are only added when you approve them, and are billed to you directly at cost.",
+    body: "By default, we build on free infrastructure — free static hosting for sites, on-device storage for apps — the same setup running every Viztech product at ₱0/month. Paid services are only added when you approve them, and are billed to you directly at cost.",
   },
 ];

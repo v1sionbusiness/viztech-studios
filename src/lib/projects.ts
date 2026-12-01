@@ -39,7 +39,7 @@ export const PROJECTS: Project[] = [
     facts: [
       `${LATEST_RELEASE.tag} is the latest stable release — a signed APK on GitHub Releases`,
       "48 dependency-free test assertions on the finance engine",
-      "₱0 distribution cost: GitHub Releases + GitHub Pages",
+      "₱0 distribution cost: GitHub Releases + free static hosting",
     ],
     links: [
       {
@@ -86,11 +86,11 @@ export const PROJECTS: Project[] = [
     title: "Aiserie Tracks — Website",
     blurb:
       "The showroom for the app: a single-page product tour with the feature list, wallet catalogue, install guides and a one-click APK download pinned to a tagged release. Plain HTML, CSS and JavaScript — no build step, no dependencies, fully static.",
-    stack: ["HTML", "CSS", "JavaScript", "GitHub Pages"],
+    stack: ["HTML", "CSS", "JavaScript", "Static hosting"],
     facts: [
       "Zero dependencies, zero build step",
       `Download button pinned to the ${LATEST_RELEASE.tag} APK release`,
-      "Served free from GitHub Pages with scroll reveals",
+      "Served free on static hosting with scroll reveals",
     ],
     links: [
       { label: "Live site", href: "https://v1sionbusiness.github.io/aiserie-tracks-site/", external: true },

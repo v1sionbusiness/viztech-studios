@@ -1,8 +1,7 @@
 /**
  * Viztech Studios — API route handlers (Render backend, MongoDB Atlas).
  *
- * Same request/response contracts as backend/portal-api (the Cloudflare
- * Worker), so the site frontend works with either backend unchanged:
+ * Request/response contracts served by this backend:
  *
  *   • Health check      GET    /api/health
  *   • Client login      POST   /api/auth/login         { email, password }

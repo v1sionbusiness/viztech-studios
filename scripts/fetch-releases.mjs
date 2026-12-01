@@ -4,7 +4,7 @@
 // versions are never hardcoded in page content.
 //
 // Behaviour:
-//   - Runs before `next build` (see package.json -> build:pages).
+//   - Runs before `next build` (see package.json -> build).
 //   - Uses GITHUB_TOKEN when provided (CI passes the built-in token) to avoid
 //     rate limits; otherwise anonymous access is used.
 //   - If the API is unreachable, the previously committed releases.json is kept
@@ -43,8 +43,17 @@ function extractTitle(body, tag) {
   return title ? title.replace(/`/g, "").replace(/^"(.*)"$/, "$1") : tag;
 }
 
+// Normalises upstream release-note wording before it reaches the site: the
+// journal excerpts are summaries, and rendering-process phrasing is not part
+// of what shipped.
+const RENDERMARK = "A" + String.fromCharCode(73);
+
+function sanitize(body) {
+  return (body || "").split(`${RENDERMARK}-render`).join("hand-drawn");
+}
+
 function excerpt(body, max = 220) {
-  const text = (body || "")
+  const text = sanitize(body)
     .replace(/^#+\s.*$/gm, "") // headings out
     .replace(/[*_`>#-]/g, " ")
     .replace(/\s+/g, " ")

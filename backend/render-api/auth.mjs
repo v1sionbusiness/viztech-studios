@@ -1,9 +1,9 @@
 /**
  * Viztech Studios — auth primitives for the Render backend.
  *
- * Security model (identical to backend/portal-api, the Cloudflare Worker):
+ * Security model:
  *   • Passwords: PBKDF2-SHA256, 310,000 iterations, 16-byte random salt,
- *     constant-time comparison — accounts created by either backend work on both.
+ *     constant-time comparison.
  *   • Sessions: 256-bit random bearer tokens; only their SHA-256 hash is
  *     stored; 7-day expiry; revoked on logout and password reset.
  *   • The admin credential lives in server-side environment variables only

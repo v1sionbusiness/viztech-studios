@@ -89,7 +89,7 @@ export const ACHIEVEMENTS = [
   {
     year: "2026",
     title: "Zero-cost production infrastructure",
-    detail: "GitHub Pages, GitHub Releases and on-device storage run every Viztech product today — the same stack offered to clients by default.",
+    detail: "Free static hosting, GitHub Releases and on-device storage run every Viztech product today — the same approach offered to clients by default.",
     href: "/pricing/",
   },
 ] as const;

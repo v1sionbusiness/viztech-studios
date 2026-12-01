@@ -72,11 +72,11 @@ Deleting a client entirely: remove `portal/clients/<ID>.json`, run
   per attempt, in the visitor's own browser) and the page adds a short cool-down
   after errors.
 
-## Upgrade path — full accounts (optional)
+## Upgrade path — full accounts
 
-This folder is the Pages-native mode. The repository also ships a real backend —
-**`backend/portal-api`** (a Cloudflare Worker + D1 database) that upgrades the
-portal to per-client accounts with server-side sessions, an admin API for
-creating clients and issuing passwords, and the same dashboard UI on
-`/portal/` (the login switches automatically once the worker URL is wired in).
-See `backend/portal-api/README.md` for the ~10-minute deploy.
+This folder is the access-code mode. The production backend —
+**`backend/render-api`** (Node + MongoDB Atlas, reachable on the same domain
+as the site) — upgrades the portal to per-client accounts with server-side
+sessions, an admin API for creating clients and issuing passwords, and the
+same dashboard UI on `/portal/` (the login switches automatically once the
+API is reachable). See `RENDER-SETUP.md` for the setup guide.
