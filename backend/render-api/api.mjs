@@ -24,6 +24,11 @@
  *   • Delete inquiry    DELETE /api/admin/inquiries/:id (admin)
  *   • List feedback     GET    /api/admin/feedback     (admin, ?status=)
  *   • Update feedback   PUT    /api/admin/feedback/:id (admin: status)
+ *   • List files        GET    /api/admin/clients/:id/deliverables   (admin)
+ *   • Upload file       POST   /api/admin/clients/:id/deliverables   (admin, base64 ≤ 15 MB)
+ *   • Delete file       DELETE /api/admin/deliverables/:id           (admin)
+ *   • My files          GET    /api/portal/deliverables              (Bearer client)
+ *   • Download file     GET    /api/portal/deliverables/:id          (Bearer client, ownership-scoped)
  */
 
 import {
@@ -81,7 +86,7 @@ export function corsHeaders(req) {
   };
 }
 
-export function readBody(req) {
+export function readBody(req, maxBytes = MAX_BODY_BYTES) {
   return new Promise((resolve) => {
     const type = req.headers["content-type"] || "";
     if (!type.includes("application/json")) return resolve(null);
@@ -90,7 +95,7 @@ export function readBody(req) {
     let aborted = false;
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
+      if (size > maxBytes) {
         aborted = true;
         resolve(null);
         req.destroy();
@@ -504,6 +509,29 @@ function publicClient({ id, email, name, created_at, updated_at }) {
   return { id, email, name, created_at, updated_at };
 }
 
+/**
+ * Guarantees the portal-data shape the frontend renders: the client block,
+ * the access id and the four list fields always exist. Without this, portal
+ * data saved from the dashboard without a `client` block crashes the client
+ * portal after login ("Cannot read properties of undefined (reading
+ * 'company')") — the exact class of silent breakage this fix removes.
+ */
+function normalizePortalDataShape(data, { name, email, id }) {
+  const d = data && typeof data === "object" ? data : {};
+  if (!Array.isArray(d.projects)) d.projects = [];
+  if (!Array.isArray(d.announcements)) d.announcements = [];
+  if (!Array.isArray(d.invoices)) d.invoices = [];
+  if (!Array.isArray(d.history)) d.history = [];
+  const incoming = d.client && typeof d.client === "object" ? d.client : {};
+  d.client = {
+    name: incoming.name || name,
+    email: incoming.email || email,
+    ...(incoming.company ? { company: incoming.company } : {}),
+  };
+  if (typeof d.id !== "string" || !d.id) d.id = id;
+  return d;
+}
+
 export async function handleAdminListClients(_req, res, _params, _body, _query) {
   try {
     const { clients } = await getDb();
@@ -530,7 +558,10 @@ export async function handleAdminCreateClient(_req, res, _params, body, _query) 
     const passHash = await derivePasswordHash(password, saltHex, ITERATIONS);
     const id = newId("VZ-");
     const now = new Date().toISOString();
-    const data = body.data && typeof body.data === "object" ? body.data : {};
+    const data = normalizePortalDataShape(
+      body.data && typeof body.data === "object" ? body.data : {},
+      { name, email, id },
+    );
     await clients.insertOne({
       id,
       email,
@@ -573,12 +604,19 @@ export async function handleAdminUpdateClient(res, id, body) {
   try {
     const { clients, sessions } = await getDb();
     const now = new Date().toISOString();
-    const client = await clients.findOne({ id }, { projection: { _id: 1 } });
+    const client = await clients.findOne({ id }, { projection: { _id: 1, name: 1, email: 1 } });
     if (!client) return json(res, { error: "Client not found." }, 404);
 
     const update = { updated_at: now };
     if (typeof body?.name === "string" && body.name.trim()) update.name = body.name.trim();
-    if (body?.data && typeof body.data === "object") update.data = body.data;
+    if (body?.data && typeof body.data === "object") {
+      // Keep the stored portal data renderable no matter what the dashboard sent.
+      update.data = normalizePortalDataShape(body.data, {
+        name: update.name ?? client.name ?? "",
+        email: client.email ?? "",
+        id,
+      });
+    }
 
     if (typeof body?.password === "string" && body.password.length >= 8) {
       const saltHex = randomSaltHex();
@@ -610,5 +648,154 @@ export async function handleAdminDeleteClient(res, id) {
     return json(res, { id, deleted: true });
   } catch (err) {
     return dbDown(res, err);
+  }
+}
+
+// ------------------------------------------------------------------- deliverables
+// Files the studio hands to a client: uploaded from the admin dashboard,
+// stored in MongoDB (BSON binary), downloadable only through the owning
+// client's session. A client requesting another client's file gets the same
+// 404 as a missing file — nothing about other clients ever leaks.
+
+const MAX_FILE_BYTES = 15 * 1024 * 1024; // one BSON document caps at 16 MB
+const DEFAULT_FILE_MIME = "application/octet-stream";
+
+function contentDispositionFor(filename) {
+  const raw = filename || "file";
+  const ascii = raw.replace(/[^\w.() -]+/g, "_").replace(/"/g, "") || "file";
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(raw)}`;
+}
+
+export async function handleAdminListDeliverables(res, clientId) {
+  try {
+    const { deliverables } = await getDb();
+    const rows = await deliverables
+      .find({ client_id: clientId }, { projection: { data: 0 } })
+      .sort({ uploaded_at: -1 })
+      .limit(200)
+      .toArray();
+    return json(res, {
+      deliverables: rows.map(({ _id, ...rest }) => ({ ...rest, id: String(_id) })),
+    });
+  } catch (err) {
+    return dbDown(res, err);
+  }
+}
+
+export async function handleAdminUploadDeliverable(_req, res, clientId, body) {
+  try {
+    if (!body || typeof body !== "object") return json(res, { error: "Invalid JSON body." }, 400);
+    const title = clip(body.title, 160);
+    const filename = clip(body.filename, 200);
+    const mime = clip(body.mime, 120) || DEFAULT_FILE_MIME;
+    const projectId = clip(body.projectId, 60);
+    if (!title || !filename) {
+      return json(res, { error: "Fields required: title, filename." }, 400);
+    }
+    const dataB64 = typeof body.data === "string" ? body.data : "";
+    if (!dataB64) return json(res, { error: "No file data received." }, 400);
+    const buf = Buffer.from(dataB64, "base64");
+    if (!buf.length) return json(res, { error: "The file decoded to zero bytes." }, 400);
+    if (buf.length > MAX_FILE_BYTES) {
+      return json(res, { error: "File too large — the limit is 15 MB per file. For bigger assets, publish a link instead." }, 413);
+    }
+
+    const { clients, deliverables } = await getDb();
+    const client = await clients.findOne({ id: clientId }, { projection: { _id: 1 } });
+    if (!client) return json(res, { error: "Client not found." }, 404);
+
+    const id = newId("VZ-DL-");
+    const now = new Date().toISOString();
+    await deliverables.insertOne({
+      _id: id,
+      client_id: clientId,
+      project_id: projectId || null,
+      title,
+      filename,
+      mime,
+      size: buf.length,
+      data: buf,
+      uploaded_at: now,
+    });
+    return json(res, {
+      id,
+      project_id: projectId || null,
+      title,
+      filename,
+      mime,
+      size: buf.length,
+      uploaded_at: now,
+      // The portal-side deliverable entry points here; the client's own
+      // session is what authorizes the download.
+      url: `/api/portal/deliverables/${id}`,
+    }, 201);
+  } catch (err) {
+    return dbDown(res, err);
+  }
+}
+
+export async function handleAdminDeleteDeliverable(res, id) {
+  try {
+    const { deliverables } = await getDb();
+    const result = await deliverables.deleteOne({ _id: id });
+    if (result.deletedCount === 0) return json(res, { error: "File not found." }, 404);
+    return json(res, { id, deleted: true });
+  } catch (err) {
+    return dbDown(res, err);
+  }
+}
+
+export async function handlePortalDeliverablesList(req, res) {
+  try {
+    if (!databaseConfigured()) return notConfigured(res, "The database (MONGODB_URI)");
+    const { sessions, deliverables } = await getDb();
+    const session = await getSession({ sessions }, req);
+    if (!session || session.role !== "client") {
+      return json(res, { error: "Sign in to your client portal first." }, 401);
+    }
+    const rows = await deliverables
+      .find({ client_id: session.clientId }, { projection: { data: 0, client_id: 0 } })
+      .sort({ uploaded_at: -1 })
+      .limit(100)
+      .toArray();
+    return json(res, {
+      deliverables: rows.map(({ _id, ...rest }) => ({ ...rest, id: String(_id) })),
+    });
+  } catch (err) {
+    return dbDown(res, err);
+  }
+}
+
+export async function handlePortalDeliverableDownload(req, res, id) {
+  // Streams the stored bytes — not a JSON route, so it manages its own errors.
+  try {
+    if (!databaseConfigured()) {
+      return json(res, { error: "The database (MONGODB_URI) is not configured on this server yet." }, 503);
+    }
+    const { sessions, deliverables } = await getDb();
+    const session = await getSession({ sessions }, req);
+    if (!session || session.role !== "client") {
+      return json(res, { error: "Sign in to your client portal to download files." }, 401);
+    }
+    const file = await deliverables.findOne({ _id: id });
+    if (!file || String(file.client_id) !== String(session.clientId)) {
+      // Identical answer whether the file is missing or belongs to someone else.
+      return json(res, { error: "File not found." }, 404);
+    }
+    const data = Buffer.isBuffer(file.data) ? file.data : Buffer.from(file.data?.buffer ?? file.data ?? []);
+    if (!data.length) return json(res, { error: "File not found." }, 404);
+    res.writeHead(200, {
+      "Content-Type": file.mime || DEFAULT_FILE_MIME,
+      "Content-Length": data.length,
+      "Content-Disposition": contentDispositionFor(file.filename),
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    });
+    res.end(data);
+  } catch (err) {
+    console.error("[api] deliverable download error:", err?.message || err);
+    if (!res.headersSent) {
+      json(res, { error: "Download failed. Try again shortly." }, 500);
+    }
   }
 }

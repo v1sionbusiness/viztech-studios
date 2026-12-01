@@ -26,10 +26,12 @@ import {
   corsHeaders,
   handleAdminCreateClient,
   handleAdminDeleteClient,
+  handleAdminDeleteDeliverable,
   handleAdminDeleteInquiry,
   handleAdminGetClient,
   handleAdminGetInquiry,
   handleAdminListClients,
+  handleAdminListDeliverables,
   handleAdminListFeedback,
   handleAdminListInquiries,
   handleAdminLogin,
@@ -37,11 +39,14 @@ import {
   handleAdminUpdateClient,
   handleAdminUpdateFeedback,
   handleAdminUpdateInquiry,
+  handleAdminUploadDeliverable,
   handleCreateInquiry,
   handleHealth,
   handleLogin,
   handleLogout,
   handleMe,
+  handlePortalDeliverableDownload,
+  handlePortalDeliverablesList,
   handlePortalFeedbackCreate,
   handlePortalFeedbackList,
   json,
@@ -169,6 +174,7 @@ const ROUTES = [
   ["POST", /^\/api\/inquiries$/, handleCreateInquiry],
   ["POST", /^\/api\/portal\/feedback$/, handlePortalFeedbackCreate],
   ["GET", /^\/api\/portal\/feedback$/, handlePortalFeedbackList],
+  ["GET", /^\/api\/portal\/deliverables$/, handlePortalDeliverablesList],
   ["POST", /^\/api\/admin\/login$/, handleAdminLogin],
   ["GET", /^\/api\/admin\/summary$/, handleAdminSummary],
   ["GET", /^\/api\/admin\/clients$/, handleAdminListClients],
@@ -185,6 +191,7 @@ const PARAM_ROUTES = [
   ["PUT", /^\/api\/admin\/inquiries\/([A-Za-z0-9-]+)$/, handleAdminUpdateInquiry],
   ["DELETE", /^\/api\/admin\/inquiries\/([A-Za-z0-9-]+)$/, handleAdminDeleteInquiry],
   ["PUT", /^\/api\/admin\/feedback\/([A-Za-z0-9-]+)$/, handleAdminUpdateFeedback],
+  ["DELETE", /^\/api\/admin\/deliverables\/([A-Za-z0-9-]+)$/, handleAdminDeleteDeliverable],
 ];
 
 async function handleApi(req, res, url) {
@@ -220,6 +227,9 @@ async function handleApi(req, res, url) {
     if (path === "/api/portal/feedback" && method === "GET") {
       return await handlePortalFeedbackList(req, res, null, null, url.searchParams);
     }
+    if (path === "/api/portal/deliverables" && method === "GET") {
+      return await handlePortalDeliverablesList(req, res, null, null, url.searchParams);
+    }
     if (path === "/api/auth/logout" && method === "POST") {
       return await handleLogout(req, res, null, null, url.searchParams);
     }
@@ -227,6 +237,12 @@ async function handleApi(req, res, url) {
     // Everything below requires a live session.
     if (path === "/api/me" && method === "GET") {
       return await handleMe(req, res, null, null, url.searchParams);
+    }
+
+    // Deliverable file download — client-session scoped, streams binary.
+    const downloadMatch = path.match(/^\/api\/portal\/deliverables\/([A-Za-z0-9-]+)$/);
+    if (downloadMatch && method === "GET") {
+      return await handlePortalDeliverableDownload(req, res, downloadMatch[1]);
     }
 
     if (path.startsWith("/api/admin")) {
@@ -237,6 +253,17 @@ async function handleApi(req, res, url) {
       const session = await getSession({ sessions }, req);
       if (!session || session.role !== "admin") {
         return send({ error: "Admin access required." }, 401);
+      }
+
+      // Two-capture admin routes (per-client deliverable files). The upload
+      // accepts a much larger body than the default JSON cap.
+      const filesMatch = path.match(/^\/api\/admin\/clients\/([A-Za-z0-9-]+)\/deliverables$/);
+      if (filesMatch && method === "POST") {
+        const body = await readBody(req, 32 * 1024 * 1024); // base64 of a 15 MB file
+        return await handleAdminUploadDeliverable(req, res, filesMatch[1], body);
+      }
+      if (filesMatch && method === "GET") {
+        return await handleAdminListDeliverables(res, filesMatch[1]);
       }
 
       const body = ["POST", "PUT"].includes(method) ? await readBody(req) : null;

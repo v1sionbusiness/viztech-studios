@@ -9,11 +9,13 @@ import {
   Inbox,
   KeyRound,
   LayoutDashboard,
+  Library,
   Loader2,
   Lock,
   MessageSquare,
   Plus,
   Trash2,
+  Upload,
   Users,
 } from "lucide-react";
 
@@ -94,6 +96,24 @@ type FeedbackRow = {
   client: { name?: string; email?: string } | null;
 };
 
+type DeliverableFile = {
+  id: string;
+  project_id: string | null;
+  title: string;
+  filename: string;
+  mime: string;
+  size: number;
+  uploaded_at: string;
+  client_id?: string;
+};
+
+export type ContentInventoryItem = {
+  label: string;
+  value: number;
+  file: string;
+  note: string;
+};
+
 type Summary = {
   clients: number;
   inquiries: { total: number; byStatus: Record<string, number> };
@@ -157,11 +177,23 @@ function StatusPill({ status }: { status: string }) {
   );
 }
 
+function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+
 /* ------------------------------------------------------------------ */
 /* The dashboard                                                       */
 /* ------------------------------------------------------------------ */
 
-export function AdminDashboard() {
+export function AdminDashboard({
+  contentInventory = [],
+}: {
+  contentInventory?: ContentInventoryItem[];
+}) {
   // Runtime probe: the studio API lives on this origin on Render (or wherever
   // NEXT_PUBLIC_PORTAL_API_URL points). null = still checking.
   const [backendOk, setBackendOk] = useState<boolean | null>(null);
@@ -171,13 +203,18 @@ export function AdminDashboard() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [authing, setAuthing] = useState(false);
 
-  const [tab, setTab] = useState<"overview" | "inquiries" | "clients" | "projects" | "feedback">("overview");
+  const [tab, setTab] = useState<"overview" | "inquiries" | "clients" | "projects" | "feedback" | "content">("overview");
   const [summary, setSummary] = useState<Summary | null>(null);
   const [inquiries, setInquiries] = useState<Inquiry[] | null>(null);
   const [clients, setClients] = useState<ClientRow[] | null>(null);
   const [feedback, setFeedback] = useState<FeedbackRow[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Deliverable files uploaded for the selected client
+  const [files, setFiles] = useState<DeliverableFile[] | null>(null);
+  const [uploadingProject, setUploadingProject] = useState<string | null>(null);
+  const [uploadErr, setUploadErr] = useState<string | null>(null);
 
   // Create-client form
   const [newEmail, setNewEmail] = useState("");
@@ -357,6 +394,47 @@ export function AdminDashboard() {
     }
   }
 
+  /* ------------- Client account actions ------------- */
+
+  async function resetClientPassword(id: string, password: string) {
+    setClientMsg(null);
+    setClientErr(null);
+    setBusy(true);
+    try {
+      await authedFetch(`/api/admin/clients/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({ password }),
+      });
+      setClientMsg(
+        `Password reset for ${id} — the client's active sessions were revoked. Send the new password through a secure channel.`,
+      );
+    } catch (err) {
+      setClientErr(err instanceof Error ? err.message : "Password reset failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeClient(c: ClientRow) {
+    const sure = window.confirm(
+      `Remove ${c.name} (${c.email}) from the portal? Their sign-in is revoked immediately and their projects, uploaded files and feedback become unreachable. This cannot be undone.`,
+    );
+    if (!sure) return;
+    setClientMsg(null);
+    setClientErr(null);
+    setBusy(true);
+    try {
+      await authedFetch(`/api/admin/clients/${c.id}`, { method: "DELETE" });
+      setClients((list) => (list ? list.filter((x) => x.id !== c.id) : list));
+      setClientMsg(`Client ${c.name} removed.`);
+      void loadAll();
+    } catch (err) {
+      setClientErr(err instanceof Error ? err.message : "Client removal failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   /* ------------- Projects tab — structured portal-data editor ------------- */
 
   function normalizePortalData(raw: Record<string, unknown>): PortalDataDraft {
@@ -373,15 +451,21 @@ export function AdminDashboard() {
   async function loadClientData(id: string) {
     setProjectClientId(id);
     setClientDraft(null);
+    setFiles(null);
     setProjectMsg(null);
     setProjectErr(null);
+    setUploadErr(null);
     if (!id) return;
     setClientLoading(true);
     try {
-      const res = (await authedFetch(`/api/admin/clients/${id}`)) as { client: ClientDetail };
+      const [res, fileRes] = await Promise.all([
+        authedFetch(`/api/admin/clients/${id}`) as Promise<{ client: ClientDetail }>,
+        authedFetch(`/api/admin/clients/${id}/deliverables`).catch(() => ({ deliverables: [] })) as Promise<{ deliverables: DeliverableFile[] }>,
+      ]);
       const draft = normalizePortalData(res.client.data ?? {});
       setClientDraft(draft);
       setClientSnapshot(JSON.stringify(draft));
+      setFiles(fileRes.deliverables ?? []);
     } catch (err) {
       setProjectErr(err instanceof Error ? err.message : "Failed to load client data.");
     } finally {
@@ -502,6 +586,73 @@ export function AdminDashboard() {
           }
         : d,
     );
+  }
+
+  /* ------------- Deliverable file uploads (stored server-side, ≤ 15 MB) ------------- */
+
+  async function uploadDeliverableFile(pi: number, file: File | null) {
+    if (!file || !projectClientId || !clientDraft) return;
+    setUploadErr(null);
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setUploadErr(`"${file.name}" is over the 15 MB per-file limit. For bigger assets, add a link instead.`);
+      return;
+    }
+    const project = clientDraft.projects[pi];
+    if (!project) return;
+    setUploadingProject(project.id || `index-${pi}`);
+    setBusy(true);
+    try {
+      const dataB64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+        reader.onerror = () => reject(new Error("Could not read the file."));
+        reader.readAsDataURL(file);
+      });
+      const created = (await authedFetch(`/api/admin/clients/${projectClientId}/deliverables`, {
+        method: "POST",
+        body: JSON.stringify({
+          projectId: project.id,
+          title: file.name,
+          filename: file.name,
+          mime: file.type || "application/octet-stream",
+          data: dataB64,
+        }),
+      })) as { id: string; url: string };
+      patchProject(pi, {
+        deliverables: [
+          ...project.deliverables,
+          {
+            title: file.name,
+            date: new Date().toISOString().slice(0, 10),
+            url: created.url,
+            note: "Uploaded file — downloads through the client's signed-in portal",
+          },
+        ],
+      });
+      const refreshed = (await authedFetch(`/api/admin/clients/${projectClientId}/deliverables`)) as {
+        deliverables: DeliverableFile[];
+      };
+      setFiles(refreshed.deliverables ?? []);
+      setProjectMsg(`Uploaded "${file.name}" and added it to the deliverables — remember to Save & publish.`);
+    } catch (err) {
+      setUploadErr(err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setUploadingProject(null);
+      setBusy(false);
+    }
+  }
+
+  async function deleteDeliverableFile(id: string) {
+    setBusy(true);
+    setUploadErr(null);
+    try {
+      await authedFetch(`/api/admin/deliverables/${id}`, { method: "DELETE" });
+      setFiles((list) => (list ? list.filter((f) => f.id !== id) : list));
+    } catch (err) {
+      setUploadErr(err instanceof Error ? err.message : "Delete failed.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   function patchListItem<K extends "announcements" | "invoices" | "history">(
@@ -636,7 +787,7 @@ export function AdminDashboard() {
               },
               {
                 step: "Deploy the studio backend",
-                body: "Render → New → Blueprint (reads render.yaml from this repository), or a plain Web Service: build command `npm install && npm run build:pages`, start command `node backend/render-api/server.mjs`.",
+                body: "Already wired for this Render service: build command `bun install --frozen-lockfile && bun run build` (static export) and start command `bun run start` (the Node API in backend/render-api, health check /api/health). Both live in package.json and render.yaml.",
               },
               {
                 step: "Set the environment variables on Render",
@@ -789,6 +940,7 @@ export function AdminDashboard() {
             { key: "clients", label: "Clients", icon: Users },
             { key: "projects", label: "Projects", icon: FolderKanban },
             { key: "feedback", label: "Feedback", icon: MessageSquare },
+            { key: "content", label: "Content", icon: Library },
           ] as const
         ).map(({ key, label, icon: Icon }) => (
           <button
@@ -1040,14 +1192,58 @@ export function AdminDashboard() {
                       </p>
                       <p className="truncate font-mono text-[11px] text-muted-foreground">{c.email}</p>
                     </div>
-                    <a
-                      href="https://viztechstudios.online/portal/"
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-mint hover:underline"
-                    >
-                      Portal <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                    </a>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href="https://viztechstudios.online/portal/"
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-mint hover:underline"
+                      >
+                        Portal <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                      <details className="relative">
+                        <summary className="inline-flex h-8 cursor-pointer items-center rounded-xl border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden">
+                          <KeyRound className="mr-1.5 h-3 w-3" aria-hidden="true" />
+                          Reset password
+                        </summary>
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const input = e.currentTarget.elements.namedItem("new-password") as HTMLInputElement;
+                            if (input?.value.length >= 8) void resetClientPassword(c.id, input.value);
+                          }}
+                          className="absolute right-0 z-10 mt-2 w-72 rounded-2xl border border-border bg-card p-4 shadow-lg"
+                        >
+                          <label className="text-xs font-medium text-muted-foreground">
+                            New password for {c.email}
+                            <input
+                              name="new-password"
+                              type="text"
+                              required
+                              minLength={8}
+                              placeholder="min 8 characters"
+                              aria-label={`New password for ${c.email}`}
+                              className="mt-1.5 block h-10 w-full rounded-xl border border-border bg-background px-3 font-mono text-sm text-foreground outline-none focus:border-mint/50"
+                            />
+                          </label>
+                          <button
+                            type="submit"
+                            disabled={busy}
+                            className="mt-3 inline-flex h-9 w-full items-center justify-center rounded-xl bg-mint text-xs font-semibold text-accent-ink disabled:opacity-60"
+                          >
+                            Reset &amp; revoke sessions
+                          </button>
+                        </form>
+                      </details>
+                      <button
+                        type="button"
+                        onClick={() => void removeClient(c)}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-red-500/40 hover:text-red-500"
+                      >
+                        <Trash2 className="h-3 w-3" aria-hidden="true" />
+                        Remove
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -1249,20 +1445,50 @@ export function AdminDashboard() {
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm font-semibold text-foreground/90">Deliverables</p>
-                      <button
-                        type="button"
-                        onClick={() => addDeliverable(pi)}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                      >
-                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        Deliverable
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <label
+                          className={cn(
+                            "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+                            uploadingProject === (p.id || `index-${pi}`) && "pointer-events-none opacity-60",
+                          )}
+                        >
+                          {uploadingProject === (p.id || `index-${pi}`) ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          {uploadingProject === (p.id || `index-${pi}`) ? "Uploading…" : "Upload file"}
+                          <input
+                            type="file"
+                            className="sr-only"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0] ?? null;
+                              void uploadDeliverableFile(pi, file);
+                              e.target.value = ""; // allow re-selecting the same file
+                            }}
+                            aria-label={`Upload a deliverable file to ${p.name}`}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => addDeliverable(pi)}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                        >
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          Deliverable
+                        </button>
+                      </div>
                     </div>
+                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                      Upload stores the file on the studio&apos;s server (up to 15 MB) and the client
+                      downloads it through their signed-in portal. &ldquo;Deliverable&rdquo; adds a link
+                      instead — staging builds, Drive, Figma, APKs.
+                    </p>
                     {p.deliverables.length === 0 && (
                       <p className="mt-2 rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
-                        No deliverables yet. Add links (staging builds, Drive, Figma, APKs) the client can download.
+                        No deliverables yet — upload a file above or add a link the client can download.
                       </p>
                     )}
                     {p.deliverables.map((d, di) => (
@@ -1490,6 +1716,50 @@ export function AdminDashboard() {
                 ))}
               </Card>
 
+              <Card>
+                <h2 className="text-base font-semibold tracking-tight">Uploaded files</h2>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  Stored on the studio&apos;s server for this client only — downloads verify the
+                  client&apos;s session, and one client&apos;s files are never reachable by another.
+                  Deleting a file here does not remove a deliverable link that references it; remove
+                  that link too if it exists.
+                </p>
+                {files === null ? (
+                  <p className="mt-4 text-sm text-muted-foreground">Loading…</p>
+                ) : files.length === 0 ? (
+                  <p className="mt-4 rounded-2xl border border-dashed border-border p-5 text-sm text-muted-foreground">
+                    No files uploaded yet — use &ldquo;Upload file&rdquo; inside a project above.
+                  </p>
+                ) : (
+                  <ul className="mt-4 divide-y divide-border">
+                    {files.map((f) => (
+                      <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-foreground/90">{f.title}</p>
+                          <p className="truncate font-mono text-[11px] text-muted-foreground">
+                            {f.filename} · {formatBytes(f.size)} · {f.project_id || "no project"} ·{" "}
+                            {new Date(f.uploaded_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void deleteDeliverableFile(f.id)}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-red-500/40 hover:text-red-500"
+                        >
+                          <Trash2 className="h-3 w-3" aria-hidden="true" />
+                          Delete
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {uploadErr && (
+                  <p role="alert" className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-500">
+                    {uploadErr}
+                  </p>
+                )}
+              </Card>
+
               <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-lg backdrop-blur">
                 <p className="text-xs text-muted-foreground">
                   {clientDirty ? (
@@ -1576,6 +1846,39 @@ export function AdminDashboard() {
                 </details>
               </Card>
             ))
+          )}
+        </div>
+      )}
+
+      {/* CONTENT */}
+      {tab === "content" && (
+        <div className="mt-8 space-y-6">
+          <Card>
+            <h2 className="text-base font-semibold tracking-tight">Website content — file-based, deployed on every push</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              The public pages (portfolio, journal, services, pricing, studio) are versioned content
+              files in the repository — <span className="font-mono">src/lib/…</span>. A change goes
+              through git: edit the file, push, and Render rebuilds the static site automatically.
+              That keeps the public pages static, fast and SEO-complete. Everything that is live
+              client data — clients, projects, files, feedback, inquiries — is managed from the
+              other tabs of this dashboard.
+            </p>
+          </Card>
+          {contentInventory.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {contentInventory.map((item) => (
+                <div key={item.label} className="rounded-2xl border border-border bg-background/40 p-5">
+                  <p className="text-3xl font-semibold tracking-tight text-mint">{item.value}</p>
+                  <p className="mt-1.5 text-[12px] leading-snug text-muted-foreground">{item.label}</p>
+                  <p className="mt-3 break-words font-mono text-[10px] text-muted-foreground/80">{item.file}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{item.note}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-2xl border border-dashed border-border bg-card/60 p-6 text-sm text-muted-foreground">
+              Content inventory loads with the page build.
+            </p>
           )}
         </div>
       )}

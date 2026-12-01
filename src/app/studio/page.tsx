@@ -12,9 +12,31 @@ import { FOUNDER } from "@/lib/founder";
 import { INSIDE_ENTRIES } from "@/lib/inside";
 import { PROJECTS } from "@/lib/projects";
 import {
+  ACHIEVEMENTS,
   STUDIO_STATS,
   TESTIMONIALS_NOTE,
 } from "@/lib/site";
+
+// Technologies in production across the studio's shipped work and this site
+// itself — every item is verifiable in a live deployment or public repository.
+const STACK_GROUPS = [
+  {
+    group: "Product applications",
+    items: ["Expo SDK", "React Native", "TypeScript", "ML Kit OCR", "AsyncStorage"],
+  },
+  {
+    group: "Websites",
+    items: ["Next.js 16", "Tailwind CSS 4", "TypeScript", "HTML / CSS / JavaScript"],
+  },
+  {
+    group: "Backend & data",
+    items: ["Node.js", "MongoDB Atlas", "REST APIs", "PBKDF2 / SHA-256 auth"],
+  },
+  {
+    group: "Infrastructure",
+    items: ["Render", "GitHub Pages", "GitHub Releases"],
+  },
+] as const;
 
 export const metadata: Metadata = {
   title: "Studio — Viztech Studios",
@@ -42,14 +64,21 @@ export default function StudioPage() {
           lede="Viztech Studios is an independent technology and digital product studio: applications, websites, UI/UX design and digital experiences — for its own products and for clients. One team owns the whole stack, from product thinking to post-launch support."
         />
 
-        {/* Verifiable numbers */}
+        {/* Verifiable numbers — every stat links to its proof */}
         <Reveal className="mx-auto mt-12 max-w-6xl">
           <dl className="grid gap-4 rounded-3xl border border-border bg-card p-7 sm:grid-cols-4 sm:p-8">
             {STUDIO_STATS.map((stat) => (
               <div key={stat.label}>
                 <dd className="text-3xl font-semibold tracking-tight text-mint">{stat.value}</dd>
                 <dt className="mt-1.5 text-[12px] leading-snug text-muted-foreground">
-                  {stat.label}
+                  <a
+                    href={stat.href}
+                    target={stat.href.startsWith("http") ? "_blank" : undefined}
+                    rel="noreferrer noopener"
+                    className="underline-offset-2 transition-colors hover:text-foreground hover:underline"
+                  >
+                    {stat.label}
+                  </a>
                 </dt>
               </div>
             ))}
@@ -174,6 +203,35 @@ export default function StudioPage() {
           </div>
         </div>
 
+        {/* Tech stack — what is actually in production */}
+        <div className="mx-auto mt-24 max-w-6xl">
+          <SectionHeading
+            eyebrow="Tech stack"
+            title="What the studio"
+            accentTitle="actually ships with."
+            copy="No preferred-vendor list for show — these are the technologies running inside the shipped products and this website right now, verifiable in each public repository."
+          />
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {STACK_GROUPS.map((group, i) => (
+              <Reveal key={group.group} delay={i * 0.06}>
+                <div className="h-full rounded-3xl border border-border bg-card p-6">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mint">
+                    {group.group}
+                  </p>
+                  <ul className="mt-4 space-y-2">
+                    {group.items.map((item) => (
+                      <li key={item} className="flex gap-2.5 text-sm text-foreground/85">
+                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-mint" aria-hidden="true" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+
         {/* INSIDE VIZTECH */}
         <div className="mx-auto mt-24 max-w-6xl" id="inside">
           <SectionHeading
@@ -228,6 +286,39 @@ export default function StudioPage() {
             accentTitle="is checkable."
             copy="Live projects, verifiable numbers, honest delivery terms — and an honest empty space where client feedback will appear once it's real."
           />
+
+          {/* Verifiable achievements — each dated and linked to its proof */}
+          <Reveal className="mt-10">
+            <ol className="grid gap-4 lg:grid-cols-2">
+              {ACHIEVEMENTS.map((item) => (
+                <li key={item.title}>
+                  <a
+                    href={item.href}
+                    target={item.href.startsWith("http") ? "_blank" : undefined}
+                    rel="noreferrer noopener"
+                    className="group flex h-full gap-4 rounded-3xl border border-border bg-card p-6 transition-all hover:-translate-y-0.5 hover:border-mint/40"
+                  >
+                    <span className="mt-0.5 flex h-9 shrink-0 items-center rounded-full bg-mint/10 px-3 font-mono text-[11px] font-semibold text-mint">
+                      {item.year}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex items-start justify-between gap-3 text-sm font-semibold text-foreground/90">
+                        {item.title}
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">
+                        {item.detail}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
+
           <div className="mt-10 grid gap-4 lg:grid-cols-3">
             {PROJECTS.map((project, i) => (
               <Reveal key={project.id} delay={i * 0.06}>

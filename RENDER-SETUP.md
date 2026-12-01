@@ -170,9 +170,22 @@ when cleaned up.
 **Manage client projects (V4.0):**
 `/admin/ → Projects` — pick a client and edit exactly what they see in the
 portal: projects with milestones (`done / current / next` — progress is
-computed from them), deliverable links, announcements, invoice records and
+computed from them), deliverables, announcements, invoice records and
 delivery history. **Save & publish** pushes it live for that client
 instantly. Clients only ever see their own data.
+
+**Deliverable files (V4.0):** inside a project in the `Projects` tab,
+**Upload file** stores the file on the studio's server (up to 15 MB per
+file, kept in Atlas) and adds it to that project's deliverables — the client
+downloads it from their portal, and the download only works for the owning
+client's signed-in session. Use **Deliverable** for bigger assets as plain
+links (staging builds, Drive, Figma, APKs). Remember to **Save & publish**
+after uploading so the client sees the entry.
+
+**Client account actions (V4.0):** in the `Clients` tab, **Reset password**
+issues a new password and immediately revokes the client's active sessions;
+**Remove** deletes the client (access revoked at once — double-checked
+before it goes through).
 
 **Answer client feedback (V4.0):**
 `/admin/ → Feedback` — revision requests, approvals and questions submitted

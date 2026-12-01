@@ -26,7 +26,7 @@ export function databaseName() {
   return dbName;
 }
 
-/** Resolves with { db, clients, sessions, inquiries, feedback } collection handles. */
+/** Resolves with { db, clients, sessions, inquiries, feedback, deliverables } collection handles. */
 export function getDb() {
   if (!uri) {
     return Promise.reject(new Error("MONGODB_URI is not set on this server."));
@@ -53,6 +53,7 @@ async function prepare(db) {
   const sessions = db.collection("sessions");
   const inquiries = db.collection("inquiries");
   const feedback = db.collection("feedback");
+  const deliverables = db.collection("deliverables");
   try {
     await Promise.all([
       clients.createIndex({ id: 1 }, { unique: true }),
@@ -64,12 +65,14 @@ async function prepare(db) {
       inquiries.createIndex({ created_at: -1 }),
       feedback.createIndex({ client_id: 1, created_at: -1 }),
       feedback.createIndex({ status: 1 }),
+      deliverables.createIndex({ client_id: 1, uploaded_at: -1 }),
+      deliverables.createIndex({ project_id: 1 }),
     ]);
   } catch (err) {
     // Index setup is idempotent; a failure here should not kill the API.
     console.error("[db] index setup warning:", err?.message || err);
   }
-  return { db, clients, sessions, inquiries, feedback };
+  return { db, clients, sessions, inquiries, feedback, deliverables };
 }
 
 export async function pingDb() {

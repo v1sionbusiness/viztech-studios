@@ -28,6 +28,7 @@ import {
   portalStatusLabel,
   PORTAL_INVOICE_STATUS_LABELS,
   type PortalData,
+  type PortalDeliverable,
   type PortalProject,
 } from "@/lib/portal-data";
 import { EmailActions } from "@/components/site/email-actions";
@@ -93,7 +94,92 @@ function MilestoneIcon({ status }: { status: "done" | "current" | "next" }) {
   return <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/50" aria-hidden="true" />;
 }
 
-function ProjectCard({ project }: { project: PortalProject }) {
+const PORTAL_FILE_PREFIX = "/api/portal/deliverables/";
+
+function isPortalFileDeliverable(d: PortalDeliverable): boolean {
+  return Boolean(d.url?.startsWith(PORTAL_FILE_PREFIX));
+}
+
+/** A deliverable stored on the studio's server: downloads through the
+ *  client's own session — other clients' files are never reachable. */
+function FileDeliverableRow({ d, token }: { d: PortalDeliverable; token: string | null }) {
+  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+
+  if (!token) {
+    return (
+      <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+          <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+          {d.title}
+        </span>
+        {d.date && (
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            {formatPortalDate(d.date)}
+          </span>
+        )}
+        <span className="w-full text-xs leading-relaxed text-muted-foreground">
+          File downloads need an account sign-in — access-code pages cannot carry the secure
+          session. Ask the studio to switch your portal to account mode.
+        </span>
+      </li>
+    );
+  }
+
+  async function download() {
+    if (!d.url) return;
+    setState("busy");
+    try {
+      const res = await fetch(`${PORTAL_API_URL}${d.url}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      if (!res.ok) throw new Error("Download failed");
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = d.title;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(objectUrl);
+      setState("idle");
+    } catch {
+      setState("error");
+    }
+  }
+
+  return (
+    <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <button
+        type="button"
+        onClick={() => void download()}
+        disabled={state === "busy"}
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline-offset-2 transition-colors hover:text-mint hover:underline disabled:opacity-60"
+      >
+        {state === "busy" ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+        ) : (
+          <Download className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+        )}
+        {d.title}
+      </button>
+      {d.date && (
+        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+          {formatPortalDate(d.date)}
+        </span>
+      )}
+      {state === "error" && (
+        <span role="alert" className="w-full text-xs text-red-500">
+          Download failed — try again, or report it through the feedback form below.
+        </span>
+      )}
+      {d.note && state !== "error" && <span className="w-full text-xs text-muted-foreground">{d.note}</span>}
+    </li>
+  );
+}
+
+function ProjectCard({ project, token }: { project: PortalProject; token: string | null }) {
   const progress = milestoneProgress(project);
   const done = project.milestones.filter((m) => m.status === "done").length;
   return (
@@ -167,32 +253,36 @@ function ProjectCard({ project }: { project: PortalProject }) {
         <div className="mt-6 border-t border-border pt-5">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Deliverables</p>
           <ul className="mt-3 space-y-2.5">
-            {project.deliverables.map((d) => (
-              <li key={d.title} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                {d.url ? (
-                  <a
-                    href={d.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline-offset-2 hover:text-mint hover:underline"
-                  >
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    {d.title}
-                  </a>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
-                    <Download className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-                    {d.title}
-                  </span>
-                )}
-                {d.date && (
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                    {formatPortalDate(d.date)}
-                  </span>
-                )}
-                {d.note && <span className="w-full text-xs text-muted-foreground">{d.note}</span>}
-              </li>
-            ))}
+            {project.deliverables.map((d) =>
+              isPortalFileDeliverable(d) ? (
+                <FileDeliverableRow key={d.url} d={d} token={token} />
+              ) : (
+                <li key={d.title} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  {d.url ? (
+                    <a
+                      href={d.url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline-offset-2 hover:text-mint hover:underline"
+                    >
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      {d.title}
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+                      <Download className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                      {d.title}
+                    </span>
+                  )}
+                  {d.date && (
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                      {formatPortalDate(d.date)}
+                    </span>
+                  )}
+                  {d.note && <span className="w-full text-xs text-muted-foreground">{d.note}</span>}
+                </li>
+              ),
+            )}
           </ul>
         </div>
       )}
@@ -269,7 +359,31 @@ function LoginCard({ mode, onDone }: { mode: Mode; onDone: (data: PortalData, to
             fail(body?.error || "Invalid email or password.");
             return;
           }
-          onDone(body.data as PortalData, body.token as string);
+          // Pull the account identity so the dashboard renders even when the
+          // stored portal data is missing its client/id block.
+          const meRes = await fetch(`${PORTAL_API_URL}/api/me`, {
+            headers: { Authorization: `Bearer ${body.token}` },
+            cache: "no-store",
+          }).catch(() => null);
+          const me = meRes?.ok
+            ? ((await meRes.json().catch(() => null)) as { client?: { id?: string; name?: string; email?: string } } | null)
+            : null;
+          const raw = (body.data ?? {}) as Partial<PortalData>;
+          const rawClient = (raw.client ?? {}) as Partial<PortalData["client"]>;
+          const normalized: PortalData = {
+            ...raw,
+            id: raw.id || me?.client?.id || "",
+            client: {
+              name: rawClient.name || me?.client?.name || me?.client?.email || email,
+              ...(rawClient.company ? { company: rawClient.company } : {}),
+              ...(rawClient.email || me?.client?.email ? { email: rawClient.email || me?.client?.email } : {}),
+            },
+            projects: Array.isArray(raw.projects) ? raw.projects : [],
+            announcements: Array.isArray(raw.announcements) ? raw.announcements : [],
+            invoices: Array.isArray(raw.invoices) ? raw.invoices : [],
+            history: Array.isArray(raw.history) ? raw.history : [],
+          };
+          onDone(normalized, body.token as string);
         } catch {
           fail("The portal could not be reached. Check your connection and try again.");
         }
@@ -619,12 +733,16 @@ function Dashboard({
             tabIndex={-1}
             className="mt-1.5 text-xl font-semibold tracking-tight outline-none"
           >
-            {data.client.company || data.client.name}
+            {data.client?.company || data.client?.name || "Client portal"}
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {data.client.name}
-            {data.client.company && data.client.name !== data.client.company ? ` · ${data.client.company}` : ""} ·
-            Access ID {data.id}
+            {[
+              data.client?.name,
+              data.client?.company && data.client.company !== data.client?.name ? data.client.company : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            {data.id ? <> · Access ID {data.id}</> : null}
           </p>
         </div>
         <button
@@ -647,7 +765,7 @@ function Dashboard({
         ) : (
           <div className="mt-5 grid gap-6">
             {data.projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <ProjectCard key={project.id} project={project} token={token} />
             ))}
           </div>
         )}
