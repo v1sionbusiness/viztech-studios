@@ -1,11 +1,12 @@
 # Render + MongoDB Atlas — step-by-step setup (English)
 
-This connects your studio site to MongoDB Atlas through a small Node backend
-that runs on Render. One service serves **both** the website and the API.
+This connects your studio site to MongoDB Atlas through the small Node backend
+that runs inside your Render service. One service serves **both** the website
+and the API.
 
 ```
 Visitor → https://viztechstudios.online (Render)
-            ├─ static pages        (built from Next.js → out/)
+            ├─ static pages        (Next.js → out/, built on Render)
             └─ /api/*  ──────────── Node backend (backend/render-api)
                                         └─ MongoDB Atlas (inquiries, portal
                                            accounts, sessions)
@@ -22,13 +23,19 @@ After this is live:
 - If MongoDB is ever unreachable, every feature falls back to its honest
   no-backend mode (email delivery / access codes). Nothing pretends.
 
+> **Good news:** your Render service already exists and already deploys from
+> GitHub automatically. The repo's `build` and `start` scripts now produce the
+> right thing for it — **you do not need to recreate the service or change any
+> build/start command on the dashboard.** You only add environment variables
+> (Step 2) and Atlas itself (Step 1).
+
 ---
 
 ## Step 0 — What you need
 
 - A GitHub account (you have this — the repo is `v1sionbusiness/viztech-studios`)
 - A [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) account (free)
-- A [Render](https://render.com) account (free tier works)
+- Your Render account with the existing `viztech-studios` web service
 
 ---
 
@@ -43,9 +50,9 @@ After this is live:
      the connection string in a moment).
 4. **Network Access**: Atlas → *Network Access* → *Add IP address* → choose
    **Allow access from anywhere** (`0.0.0.0/0`).
-   - Why: Render's free plan does not give your service a fixed outbound IP.
-     Atlas requires an allow-list entry, so on the free plan you allow all.
-     Your data stays protected by the strong database password.
+   - Why: Render does not give your service a fixed outbound IP on the free
+     plan. Atlas requires an allow-list entry, so you allow all. Your data
+     stays protected by the strong database password + Atlas authentication.
 5. **Get the connection string**: Atlas → *Database* → your cluster →
    **Connect → Drivers → Node.js**. It looks like:
 
@@ -65,94 +72,74 @@ After this is live:
 
 ---
 
-## Step 2 — Create the Render web service (~5 min)
+## Step 2 — Add the environment variables in Render (~3 min)
 
-1. Log in at <https://dashboard.render.com> → **New + → Blueprint**.
-2. Pick the repository `v1sionbusiness/viztech-studios`. Render reads
-   `render.yaml` from the repo and pre-fills everything:
+1. Open <https://dashboard.render.com> → click your **viztech-studios**
+   service → **Environment** (left sidebar).
+2. **Add environment variable** for each row below:
 
-   | Setting | Value |
-   | --- | --- |
-   | Runtime | Node |
-   | Build command | `npm install && npm run build:pages` |
-   | Start command | `node backend/render-api/server.mjs` |
-   | Health check path | `/api/health` |
+   | Key | Value | Notes |
+   | --- | --- | --- |
+   | `MONGODB_URI` | your full Atlas connection string from Step 1 | **secret** — the database |
+   | `ADMIN_PASSWORD` | the admin password (use the one provided in your setup message, or your own) | **secret** — unlocks `/admin` sign-in |
+   | `ADMIN_USERNAME` | `admin` | optional — defaults to `admin` anyway |
+   | `MONGODB_DB` | `viztech` | optional — defaults to `viztech` |
 
-   *(No Blueprint? Create **New + → Web Service** and enter those three
-   commands manually.)*
-3. When prompted, fill in the two secret variables:
-   - `MONGODB_URI` — the full Atlas connection string from Step 1
-   - `ADMIN_PASSWORD` — the studio admin password (see Step 4 below)
-4. Click **Apply** / **Create service**. First build takes ~2–3 minutes.
+3. Click **Save changes**. Render restarts the service automatically
+   (or click **Manual Deploy → Deploy latest commit** if it doesn't).
+
+That's the whole integration. Nothing else on the dashboard needs touching:
+- Build command `bun install --frozen-lockfile && bun run build` ✅ (repo
+  script builds the static export into `out/`)
+- Start command `bun run start` ✅ (repo script now starts the Node backend
+  that serves `out/` **and** `/api/*` with MongoDB)
 
 > **Free plan note:** the service sleeps after ~15 minutes of no traffic and
 > wakes on the next visit (~30–60 s). Any paid plan keeps it always on.
 
 ---
 
-## Step 3 — Verify it's connected
+## Step 3 — Verify it's connected (~2 min)
 
-1. Open your Render URL (shown on the service page, e.g.
-   `https://viztech-studios.onrender.com`) and add `/api/health`:
+1. Open <https://viztechstudios.online/api/health> (or your onrender.com URL
+   + `/api/health`). You should see:
 
    ```json
-   { "ok": true, "service": "viztech-render-api", "db": true, "dbName": "viztech" }
+   { "ok": true, "service": "viztech-render-api", "version": 1, "db": true, "dbName": "viztech" }
    ```
 
-   `"db": true` = Atlas is connected. If it says `db: false`, the message in
-   `dbError` tells you what to fix (usually the password encoding or Network
-   Access).
+   `"db": true` = Atlas is connected. If it says `"db": false`, the message in
+   `dbError` tells you what to fix (usually password URL-encoding or Network
+   Access — see Troubleshooting below).
 
-2. Go to `/admin/` — the sign-in form appears (before this step it showed the
-   "backend not reachable" panel).
-3. On the homepage, click **Start a project** and submit a test brief → you
-   get a reference number `VZ-INQ-XXXXXX` and it appears in
+2. Go to <https://viztechstudios.online/admin/> — the sign-in form appears
+   (before this step it showed a "backend not reachable" panel). Sign in with
+   `ADMIN_USERNAME` (default `admin`) + your `ADMIN_PASSWORD`.
+3. On the site, click **Start a project** and submit a test brief → you get a
+   reference number `VZ-INQ-XXXXXX` and it appears in
    `/admin/ → Inquiries`.
 
 ---
 
 ## Step 4 — Your admin account
 
-The admin account is **not stored in the website or the database** — it lives
-in Render's environment variables (that keeps it out of the code and out of
-Atlas). Sign in at `https://your-site/admin/` with:
+The admin credential is **not stored in the website code or in the database**
+— it lives in Render's environment variables only (kept out of every bundle
+and out of Atlas). Sign in at <https://viztechstudios.online/admin/> with:
 
 | Field | Value |
 | --- | --- |
 | **Username** | `admin` (from the `ADMIN_USERNAME` variable) |
 | **Password** | whatever you set as `ADMIN_PASSWORD` |
 
-**Suggested password** (generated for you, change it whenever — see below):
-
-```
-Cobalt-Quartz-Ember-75#
-```
-
-To set or change it: Render → your service → **Environment** → edit
+To change it later: Render → your service → **Environment** → edit
 `ADMIN_PASSWORD` → **Save & Deploy**. Changing the variable is enough; there
-is no database user to update. Sessions are revoked by restarting the service
-if you want to force a re-login.
+is no database user to update. Existing admin sessions are stored in Atlas
+with a 7-day expiry — restart the service to force everyone to re-login.
 
 ---
 
-## Step 5 — Point your domain at Render
-
-1. Render → your service → **Settings → Custom Domains** → **Add** → enter
-   `viztechstudios.online` (and optionally `www`).
-2. Render shows the DNS records to create. In Namecheap → *Advanced DNS*:
-   - `A record` `@` → Render's IP (e.g. `216.24.57.1` — use the one Render
-     shows), or a `CNAME` if Render gives you one for the apex via ALIAS/ANAME.
-   - `CNAME` `www` → `viztechstudios.onrender.com`.
-3. Wait for DNS to propagate (usually minutes). Render issues a free TLS
-   certificate automatically — keep **Enforce HTTPS** on.
-4. Once the custom domain is live on Render, you can disable the old GitHub
-   Pages deployment (repo → Settings → Pages → None, or delete
-   `.github/workflows/deploy-pages.yml`) so the two hosts don't fight.
-   Until then the Pages deploy simply keeps the old host updated — harmless.
-
----
-
-## Step 6 — Day-to-day use
+## Step 5 — Day-to-day use
 
 **Create a client portal account:**
 `/admin/ → Clients →` fill in email, name, a password (min 8 chars) and
@@ -172,6 +159,42 @@ free provider (e.g. Resend free tier) — ask and it can be wired in.
 
 ---
 
+## Troubleshooting
+
+| Symptom | Cause → Fix |
+| --- | --- |
+| `/api/health` returns 404 | The service is still running an old deploy. Click **Manual Deploy → Deploy latest commit**. |
+| `db: false`, `dbError: "MONGODB_URI is not set."` | The env var is missing or has a typo in its key. Re-check **Environment**. |
+| `db: false`, `dbError: "...unreachable..."` | Atlas can't be reached: check Network Access allows `0.0.0.0/0`, and check the password in the URI (URL-encode `@ # ! %` etc.). |
+| `bad auth : authentication failed` (in logs) | Wrong database-user password inside `MONGODB_URI`. Reset it in Atlas → Database Access and update the URI. |
+| Admin sign-in says *"not configured (ADMIN_PASSWORD missing)"* | The `ADMIN_PASSWORD` variable isn't set. Add it in Render → Environment. |
+| Admin sign-in says *"Invalid admin username or password"* | Username ≠ `ADMIN_USERNAME` or password ≠ `ADMIN_PASSWORD`. Both are case-sensitive. |
+| First visit after idle is slow | Free-plan cold start (~30–60 s). Normal; a paid plan removes it. |
+
+---
+
+## Local development (optional)
+
+```bash
+bun install
+npm run api          # terminal 1 — Node backend on :3000 (reads .env-style vars via shell)
+PORT=3000 MONGODB_URI="mongodb+srv://..." ADMIN_PASSWORD=test1234 npm run api
+npm run dev          # terminal 2 — Next dev server (will conflict on :3000)
+```
+
+Simplest local check: build and serve exactly like Render does:
+
+```bash
+npm run build        # static export → out/
+MONGODB_URI="mongodb+srv://..." ADMIN_PASSWORD=test1234 npm start
+# → http://localhost:3000 (site + API together)
+```
+
+Without `MONGODB_URI` the site still works; every database-backed feature
+honestly reports "not configured" instead of pretending.
+
+---
+
 ## Environment variables reference
 
 | Variable | Required | What it does |
@@ -183,10 +206,23 @@ free provider (e.g. Resend free tier) — ask and it can be wired in.
 | `ALLOWED_ORIGINS` | no | extra CORS origins if the API is called from another domain |
 | `PORT`, `NODE_VERSION` | no | Render sets/handles these |
 
+## What changed under the hood (this deploy)
+
+- `npm run build` now produces the **static export** (`out/`, same pipeline
+  the site used on GitHub Pages) — Render's existing build command picks it
+  up unchanged. The old Cloudflare-Workers bundling step moved to
+  `npm run build:cf` (kept for reference, not used on Render).
+- `npm run start` now launches **`backend/render-api/server.mjs`** — the Node
+  backend that serves `out/` and `/api/*` backed by MongoDB Atlas. Render's
+  existing start command (`bun run start`) picks it up unchanged.
+- `render.yaml` was updated to match, so a fresh Blueprint deploy works too.
+
 ## Security notes
 
-- Passwords (admin checks and client accounts) are hashed with
+- Passwords (admin check and client accounts) are hashed with
   PBKDF2-SHA256, 310,000 iterations + per-user salt; only hashes reach Atlas.
+  The admin password itself never leaves the server (compared as a SHA-256
+  digest, constant-time).
 - Sessions are 256-bit bearer tokens; Atlas stores only their SHA-256 hash;
   7-day expiry; MongoDB's TTL index cleans them up.
 - The admin password never appears in any frontend bundle — sign-in is

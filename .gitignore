@@ -72,3 +72,8 @@ server.log
 !/portal/clients/_sample.json
 /portal/codes.json
 
+
+# sandbox scratch (never commit)
+/tool-results/
+/upload/
+/download/

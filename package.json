@@ -5,8 +5,9 @@
   "description": "Viztech Studios — the studio website and platform for an independent technology and digital product studio. Makers of Aiserie Tracks.",
   "scripts": {
     "dev": "next dev -p 3000 2>&1 | tee dev.log",
-    "build": "next build && opennextjs-cloudflare build --skipNextBuild",
-    "start": "NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
+    "build": "node scripts/fetch-releases.mjs && BUILD_TARGET=static next build",
+    "build:cf": "next build && opennextjs-cloudflare build --skipNextBuild",
+    "start": "NODE_ENV=production node backend/render-api/server.mjs 2>&1 | tee server.log",
     "lint": "eslint .",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",

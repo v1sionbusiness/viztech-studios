@@ -1,9 +1,10 @@
 # Render Blueprint — Viztech Studios
 #
 # Deploys the whole studio as ONE web service:
-#   build:  static Next.js export (out/) via `npm run build:pages`
-#   start:  the Node backend (backend/render-api) serves that export
-#           plus the studio API (/api/*) backed by MongoDB Atlas.
+#   build:  `bun install --frozen-lockfile && bun run build`
+#           → static Next.js export in out/ (BUILD_TARGET=static)
+#   start:  `bun run start` → the Node backend (backend/render-api) serves
+#           that export plus the studio API (/api/*) backed by MongoDB Atlas.
 #
 # Deploy: Render dashboard → New + → Blueprint → pick this repository.
 # Render asks you to fill in the two secret variables (MONGODB_URI,
@@ -14,8 +15,8 @@ services:
     name: viztech-studios
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build:pages
-    startCommand: node backend/render-api/server.mjs
+    buildCommand: bun install --frozen-lockfile && bun run build
+    startCommand: bun run start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
